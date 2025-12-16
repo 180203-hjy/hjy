@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>+1教你学营销 (强化完整版)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f0f4f8; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4f46e5; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // --- Icons ---
+        const Icon = ({ d, className, ...props }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+                <path d={d} />
+            </svg>
+        );
+        const CheckCircle = (props) => <Icon d="M22 11.08V12a10 10 0 1 1-5.93-9.14 M22 4L12 14.01l-3-3" {...props} />;
+        const XCircle = (props) => <Icon d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z M15 9l-6 6 M9 9l6 6" {...props} />;
+        const ChevronRight = (props) => <Icon d="M9 18l6-6-6-6" {...props} />;
+        const MenuIcon = (props) => <Icon d="M4 12h16 M4 6h16 M4 18h16" {...props} />;
+        const RotateCcw = (props) => <Icon d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 12 M3 3v9h9" {...props} />;
+        const BookOpen = (props) => <Icon d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" {...props} />;
+        const Star = (props) => <Icon d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-5.82 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" {...props} />;
+        const Flag = (props) => <Icon d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" {...props} />;
+
+        // --- Data Helper ---
+        const gen = (raw, keyStr, title) => {
+            const keyMap = { 'A':0, 'B':1, 'C':2, 'D':3, 'E':4 };
+            const cleanKey = keyStr.replace(/\s/g, '');
+            return {
+                title,
+                questions: raw.map((q, i) => ({
+                    id: i + 1,
+                    text: q.t,
+                    options: q.o,
+                    optTrans: q.ot, // Option Translations
+                    correctAnswer: keyMap[cleanKey[i]] !== undefined ? keyMap[cleanKey[i]] : 0,
+                    trans: q.tr || "暂无翻译", 
+                    exp: q.e || "暂无解析"
+                }))
+            };
+        };
+
+        // --- FULL TEXT DATASETS (Corrected & Enhanced) ---
+        
+        // Ch 1 (Key: CDCEC ACADB DABEC)
+        const ch1Raw = [
+            { t: "There are four events and trends that have affected and will continue to affect global business today. Which of the following would be classed as one of those four major trends?", 
+              o: ["the trend toward acceptance of English as the global language", "the trend toward affluence in all nations", "the trend toward the acceptance of the free market system among developing countries in Latin America, Asia, and Eastern Europe", "the trend toward friendship in almost all sections of Africa", "all of the above are considered to be among the four major trends that are affecting global business today"], 
+              ot: ["接受英语作为全球语言的趋势", "所有国家走向富裕的趋势", "拉美、亚洲和东欧发展中国家接受自由市场体系的趋势", "非洲几乎所有地区建立友谊的趋势", "以上所有都被认为是影响当今全球商业的四大趋势"],
+              tr: "当今有四个影响全球商业的事件和趋势。以下哪一项被归类为这四大主要趋势之一？", e: "发展中国家向自由市场体系的转变是四大趋势之一。" },
+            
+            { t: "Many New World companies are now owned by European organizations. Which of the following countries has an ownership group that now controls Seagram's (alcoholic beverages)?", 
+              o: ["United Kingdom", "Swiss", "Germany", "France", "Belgium"], 
+              ot: ["英国", "瑞士", "德国", "法国", "比利时"],
+              tr: "许多新世界的公司现在由欧洲组织拥有。以下哪个国家的所有权集团现在控制着施格兰（Seagram's）？", e: "法国的 Pernod Ricard 收购了施格兰的大部分业务。" },
+            
+            { t: "Which of the following international companies derives almost three-quarters of its revenues from the global marketplace?", 
+              o: ["IBM", "General Motors", "ExxonMobil", "Compaq Computer", "General Electric"], 
+              ot: ["IBM", "通用汽车", "埃克森美孚", "康柏电脑", "通用电气"],
+              tr: "以下哪家国际公司近四分之三的收入来自全球市场？", e: "埃克森美孚 (ExxonMobil) 的大部分收入源自美国以外的市场。" },
+            
+            { t: "Which of the following terms would most closely match with the following description—the performance of business activities designed to plan, price, promote, and direct the flow of a company's goods and services to consumers or users in more than one nation for a profit?", 
+              o: ["Global Strategy", "Marketing", "Marketing Concept", "Regional Marketing Concept", "International Marketing"], 
+              ot: ["全球战略", "市场营销", "营销观念", "区域营销观念", "国际市场营销"],
+              tr: "哪个术语最符合：为了在超过一个国家获利而进行的计划、定价、促销及引导商品流向消费者的商业活动？", e: "这是国际市场营销 (International Marketing) 的标准定义。" },
+            
+            { t: "Which of the following would be considered to be an uncontrollable element in the foreign environment?", 
+              o: ["channels of distribution", "research", "economic forces", "promotion", "product elements"], 
+              ot: ["分销渠道", "调研", "经济力量", "促销", "产品要素"],
+              tr: "以下哪项被认为是国外环境中的不可控因素？", e: "经济力量属于外部环境，营销者无法控制。" },
+            
+            { t: "Such elements as geography and infrastructure, structure of distribution, and cultural forces are part of which of the following international marketing task environments?", 
+              o: ["foreign environment (uncontrollable)", "foreign environment (controllable)", "domestic environment (uncontrollable)", "domestic environment (controllable)", "domestic environment (marketing mix variables)"], 
+              ot: ["国外环境（不可控）", "国外环境（可控）", "国内环境（不可控）", "国内环境（可控）", "国内环境（营销组合变量）"],
+              tr: "地理、基础设施和文化力量属于哪个环境？", e: "这些是目标市场（国外）特有的，属于国外不可控环境。" },
+            
+            { t: "Such elements as political and legal forces, economic climate, and competition are the three elements found in the ______ according to the international marketing task model found in the text.", 
+              o: ["foreign environment (uncontrollable)", "foreign environment (controllable)", "domestic environment (uncontrollable)", "domestic environment (controllable)", "domestic environment (marketing mix variables)"], 
+              ot: ["国外环境（不可控）", "国外环境（可控）", "国内环境（不可控）", "国内环境（可控）", "国内环境（营销组合变量）"],
+              tr: "本国政治法律、经济气候和竞争属于？", e: "国内环境中的不可控因素 (Domestic Uncontrollable)。" },
+            
+            { t: "In China, to enter into a proper contract, the Chinese company or individual must be considered to be a \"legal person.\" ... Which of the following environments would most correctly apply to the above situation?", 
+              o: ["foreign environment (uncontrollable)", "foreign environment (controllable)", "domestic environment (uncontrollable)", "domestic environment (controllable)", "domestic environment (marketing mix variables)"], 
+              ot: ["国外环境（不可控）", "国外环境（可控）", "国内环境（不可控）", "国内环境（可控）", "国内环境（营销组合变量）"],
+              tr: "中国法律对'法人'的要求属于哪种环境？", e: "目标国的法律要求是国外不可控环境。" },
+            
+            { t: "When Rita Thomas' clothing company began to market its line... literacy rates and ability to access television was not the same as in the other areas... Which of the following environments would most correctly apply to the above situation?", 
+              o: ["domestic environment (controllable)", "domestic environment (marketing mix variables)", "domestic environment (uncontrollable)", "foreign environment (uncontrollable)", "foreign environment (controllable)"], 
+              ot: ["国内环境（可控）", "国内环境（营销组合变量）", "国内环境（不可控）", "国外环境（不可控）", "国外环境（可控）"],
+              tr: "识字率和电视普及率差异属于？", e: "识字率和基建属于国外不可控因素。" },
+            
+            { t: "One of Phillipe Ortiz's difficulties... is that he is still tied culturally to business models that work in the Philippines. These models do not work in the United States. The obstacle that Mr. Ortiz is facing may be identified as being which of the following?", 
+              o: ["xenophobia", "SRC (self-reference criterion)", "globalism", "racism", "intellectual challenges"], 
+              ot: ["仇外", "SRC（自我参照准则）", "全球主义", "种族主义", "智力挑战"],
+              tr: "受限于菲律宾模式无法适应美国？", e: "自我参照准则 (SRC)：无意识地参照本国经验做决策。" },
+            
+            { t: "______ is generally a problem when managers from affluent countries work with managers and markets in less-affluent countries.", 
+              o: ["Xenophobia", "Racism", "Cultural backlash", "Ethnocentrism", "Global redlining"], 
+              ot: ["仇外", "种族主义", "文化反弹", "民族中心主义", "全球红线"],
+              tr: "富国经理在穷国工作时的常见问题？", e: "民族中心主义 (Ethnocentrism)：认为自己最优越。" },
+            
+            { t: "To avoid errors in business decisions, it is necessary to conduct a ______ that isolates the SRC influences and to maintain a vigilance regarding ethnocentrism.", 
+              o: ["cross-cultural analysis", "global research effort", "search of the Internet", "purge", "parallel cultural simulation"], 
+              ot: ["跨文化分析", "全球研究工作", "互联网搜索", "清洗", "平行文化模拟"],
+              tr: "隔离SRC影响必须进行：", e: "跨文化分析 (Cross-cultural analysis)。" },
+            
+            { t: "To be globally aware... Additionally, the manager will not succeed with respect to global awareness if he or she does not have:", 
+              o: ["pronounced skill in languages.", "a tolerance of cultural differences.", "an ability to drive a hard bargain with any foreigner.", "a local counterpart to handle negotiations.", "all of the above."], 
+              ot: ["卓越的语言技能", "对文化差异的包容", "与外国人讨价还价的能力", "处理谈判的当地伙伴", "以上所有"],
+              tr: "经理没有______就不会成功：", e: "对文化差异的包容性 (Tolerance)。" },
+            
+            { t: "The Ajax Corporation has ______ in that it actively does not cultivate customers outside the United States, however, this company products do reach foreign markets through trading companies.", 
+              o: ["infrequent foreign marketing", "pre-global marketing", "pre-international marketing", "anti-foreign marketing", "no direct foreign marketing"], 
+              ot: ["非频繁的国外营销", "前全球营销", "前国际营销", "反国外营销", "无直接国外营销"],
+              tr: "不主动开发但产品通过贸易商出口：", e: "无直接国外营销 (No direct foreign marketing)。" },
+            
+            { t: "If a company adopts a concept wherein it views an entire set of country markets as a unit... and strives for standardization... the company has adopted what is called the:", 
+              o: ["marketing concept.", "social marketing concept.", "global marketing concept.", "multi domestic marketing orientation.", "domestic market extension orientation."], 
+              ot: ["营销观念", "社会营销观念", "全球营销观念", "多国国内营销导向", "国内市场延伸导向"],
+              tr: "视全球为一单元，力求标准化：", e: "全球营销观念 (Global marketing concept)。" }
+        ];
+
+        // Ch 2 (Key: DEABC CEDDA BDCDB)
+        const ch2Raw = [
+            { t: "The United States has many trading partners around the world. Of all of these trading partners, ______ leads in total trade with $371.4 billion in exports and imports.", 
+              o: ["the United Kingdom", "Japan", "Mexico", "Canada", "Taiwan"], 
+              ot: ["英国", "日本", "墨西哥", "加拿大", "台湾"],
+              tr: "美国最大贸易伙伴？", e: "加拿大 (Canada)。" },
+            { t: "According to information presented in the text, which of the following events marred the first half of the twentieth century to such an extent that it took most of the last half of the century for most of the industrialized world to recover?", 
+              o: ["the nuclear arms race", "World War I", "World War II", "the polio epidemic", "the Great Depression"], 
+              ot: ["核军备竞赛", "第一次世界大战", "第二次世界大战", "小儿麻痹症流行", "大萧条"],
+              tr: "重创20世纪上半叶全球经济的事件？", e: "大萧条 (Great Depression)。" },
+            { t: "If a country sells more to other countries than it buys from them, the situation is called a favorable:", 
+              o: ["balance of trade.", "economic model.", "management structure.", "tariff management scheme.", "marriage between government and industry."], 
+              ot: ["贸易差额", "经济模型", "管理结构", "关税管理计划", "政府与工业的结合"],
+              tr: "出口多于进口？", e: "贸易顺差 (Favorable Balance of Trade)。" },
+            { t: "A statement that records all financial transactions between a nation's residents and those of the rest of the world during a given period of time (usually one year) is called a nation's:", 
+              o: ["balance of trade.", "balance-of-payments.", "import-export statement.", "supply-demand statement.", "none of the above."], 
+              ot: ["贸易差额", "国际收支", "进出口报表", "供需报表", "以上都不是"],
+              tr: "记录所有金融交易的报表？", e: "国际收支平衡表 (Balance-of-payments)。" },
+            { t: "Within the balance-of-payments statement, the ______ account is a record of all exports and imports of gold, increases or decreases in foreign exchange, and increases or decreases in liabilities to foreign central banks.", 
+              o: ["current", "capital", "reserves", "wealth", "power"], 
+              ot: ["经常", "资本", "储备", "财富", "权力"],
+              tr: "记录黄金外汇的账户？", e: "储备账户 (Reserves)。" },
+            { t: "If a nation uses tariffs, quotas, and no tariff barriers to restrict trade so that domestic industries can flourish, it may be guilty of what is called:", 
+              o: ["embargoes.", "boycotts.", "protectionism.", "monopolistic thinking.", "predatory pricing."], 
+              ot: ["禁运", "抵制", "保护主义", "垄断思维", "掠夺性定价"],
+              tr: "限制贸易保护国内产业？", e: "保护主义 (Protectionism)。" },
+            { t: "All of the following are arguments that favor protectionism EXCEPT:", 
+              o: ["increase of business size.", "maintenance of employment and reduction of unemployment.", "conservation of natural resources.", "national defense.", "all of the above are correct arguments for protectionism."], 
+              ot: ["扩大企业规模", "维持就业和减少失业", "自然资源的保护", "国防", "以上都是保护主义的正确论据"],
+              tr: "保护主义理由除外？", e: "以上都是常见理由。" },
+            { t: "If a government wants to tax goods entering at its borders, it will impose what is called a(n):", 
+              o: ["quota.", "voluntary export restraint.", "orderly market agreement.", "tariff", "standard monetary barrier."], 
+              ot: ["配额", "自愿出口限制", "有序市场协议", "关税", "标准货币壁垒"],
+              tr: "对入境商品征税？", e: "关税 (Tariff)。" },
+            { t: "A(n) ______ will generally increase inflationary pressures, weaken balance-of-payments positions, and restrict manufacturers' supply sources.", 
+              o: ["quota", "voluntary export restraint", "orderly market agreement", "tariff", "standard monetary barrier"], 
+              ot: ["配额", "自愿出口限制", "有序市场协议", "关税", "标准货币壁垒"],
+              tr: "增加通胀压力，限制供应的是？", e: "关税 (Tariff)。" },
+            { t: "If Germany limits the number of Japanese ball bearings that may enter its country to protect its domestic industry and reduce reliance of foreign supply, it is using a(n) ______ as a trade barrier.", 
+              o: ["quota", "voluntary export restraint", "orderly market agreement", "tariff", "standard monetary barrier"], 
+              ot: ["配额", "自愿出口限制", "有序市场协议", "关税", "标准货币壁垒"],
+              tr: "限制进口数量？", e: "配额 (Quota)。" },
+            { t: "If the United States were to place an absolute restriction against the purchase and importation of Libyan oil... imposed which of the following?", 
+              o: ["embargo", "boycott", "standard restriction", "import quota", "export restraint"], 
+              ot: ["禁运", "抵制", "标准限制", "进口配额", "出口限制"],
+              tr: "绝对限制购买和进口？", e: "抵制 (Boycott)。" },
+            { t: "One of the weapons used by the United States against global terrorism is a monetary barrier called ______ where the U.S. refuses to allow importers to exchange its national currency...", 
+              o: ["differential exchange rate", "export restraint", "valuation systems", "blocked currency", "fees"], 
+              ot: ["差别汇率", "出口限制", "估值系统", "冻结货币", "费用"],
+              tr: "拒绝兑换货币？", e: "冻结货币 (Blocked currency)。" },
+            { t: "Different ______ are a major source of trade difficulties between the U.S. and Japan. For example, the size of knotholes in plywood...", 
+              o: ["valuation systems", "export systems", "standards", "measurements", "none of the above is correct"], 
+              ot: ["估值系统", "出口系统", "标准", "测量", "以上都不正确"],
+              tr: "胶合板节孔大小问题属于？", e: "标准 (Standards)。" },
+            { t: "A Japanese chip manufacturer is intentionally selling its chips in the United States for less than the cost of production... This is ______ pricing.", 
+              o: ["demand-based", "supply-based", "monopolistic", "predatory", "competitive"], 
+              ot: ["基于需求的", "基于供应的", "垄断的", "掠夺性的", "竞争性的"],
+              tr: "低于成本销售破坏竞争？", e: "掠夺性定价 (Predatory pricing)。" },
+            { t: "Which of the following treaties paved the way for effective worldwide tariff agreement?", 
+              o: ["WTO", "GATT", "NAFTA", "NATO", "EC"], 
+              ot: ["WTO", "GATT", "NAFTA", "NATO", "EC"],
+              tr: "为全球关税协定铺路？", e: "GATT (关税及贸易总协定)。" }
+        ];
+
+        // Ch 3 (Key: BDBDC CDAAA CCDEA)
+        const ch3Raw = [
+            { t: "A society's accepted basis for responding to external and internal events is called a society's:", o: ["social agenda", "culture", "reference groups", "cultivation possibility", "geodemographic measure"], ot: ["社会议程", "文化", "参照群体", "耕作可能性", "地理人口测量"], tr: "社会应对事件的公认基础：", e: "文化 (Culture)。" },
+            { t: "Historical events always are viewed from one's own biases and ______ ...", o: ["political agenda", "social class", "group affiliation", "self-reference criterion (SRC)", "geographic sphere"], ot: ["政治议程", "社会阶层", "群体归属", "自我参照准则 (SRC)", "地理范围"], tr: "历史观受偏见和______影响：", e: "自我参照准则 (SRC)。" },
+            { t: "Which of the following was one of the chief results of the Mexican Revolution?", o: ["France became sole ruler", "North American businessmen were expelled", "US and Mexico grew closer", "Mexico invaded Texas", "Mexico ceded California"], ot: ["法国成为唯一统治者", "北美商人被驱逐", "美国和墨西哥关系更紧密", "墨西哥入侵德克萨斯", "墨西哥割让加利福尼亚"], tr: "墨西哥革命的主要结果：", e: "驱逐北美商人。" },
+            { t: "Which of the following was the used as the justification for expanding the United States from 'sea to shining sea'?", o: ["Roosevelt Corollary", "Russian presence", "Japanese policies", "Manifest Destiny", "Democracy"], ot: ["罗斯福推论", "俄罗斯的存在", "日本政策", "天定命运论", "民主"], tr: "美国扩张的理由：", e: "天定命运论 (Manifest Destiny)。" },
+            { t: "Geography is the study of:", o: ["maps", "culture", "the earth's surface, climate, continents, countries, peoples, industries, and resources.", "the manufacture of goods and services", "none of the above"], ot: ["地图", "文化", "地表、气候、大陆、国家、人民、工业和资源", "商品和服务的制造", "以上都不是"], tr: "地理学定义？", e: "C: 地表气候等。" },
+            { t: "Which of the following elements of geography are considered to be very important environmental considerations when appraising a market?", o: ["land mass density and population density", "coal-burning industries", "climate and physical terrain", "number of usable maps", "managers vs laborers"], ot: ["陆地密度和人口密度", "燃煤工业", "气候和物理地形", "可用地图数量", "经理与劳工"], tr: "重要环境因素？", e: "C: 气候地形。" },
+            { t: "______ is about striking a balance between environmental concerns, societal concerns, and economic concerns.", o: ["Parallel development", "Organizational development", "Growth development", "Sustainable development", "Non-capitalistic development"], ot: ["平行发展", "组织发展", "增长发展", "可持续发展", "非资本主义发展"], tr: "平衡环境/社会/经济关注：", e: "D: 可持续发展。" },
+            { t: "Which of the following regions of the world uses the greatest percentage of total energy according to the World Energy Consumption charts?", o: ["North America", "Developing Asia", "Eastern Europe", "Industrialized Asia", "South America"], ot: ["北美", "发展中亚洲", "东欧", "工业化亚洲", "南美"], tr: "能源消耗占比最大：", e: "A: 北美。" },
+            { t: "By 2050, ______ will be the most populace world region.", o: ["Asia", "Africa", "Europe", "North America", "Latin America"], ot: ["亚洲", "非洲", "欧洲", "北美", "拉美"], tr: "2050年人口最多地区：", e: "A: 亚洲。" },
+            { t: "All of the following are primary reasons for migration from rural to urban areas EXCEPT:", o: ["desire for government protection", "desire for education", "desire for health care", "desire for improved job opportunities", "none of the above"], ot: ["寻求政府保护", "寻求教育", "寻求医疗保健", "寻求更好的工作机会", "以上都不是"], tr: "城乡迁移原因，除了：", e: "A: 政府保护。" },
+            { t: "In order to keep a country's population from falling, social scientists indicate that a nation needs a fertility rate of ______ children per woman.", o: ["1", "1.5", "2.1", "2.8", "3.5"], ot: ["1", "1.5", "2.1", "2.8", "3.5"], tr: "维持人口所需生育率：", e: "C: 2.1。" },
+            { t: "Which of the following would be the true statement with respect to mass immigration into a country as perceived by the resident population?", o: ["Most countries generally reserve judgment", "Few countries block immigration", "Most countries do not well receive mass immigration", "Most countries open arms", "None of the above"], ot: ["大多数国家通常保留判断", "很少有国家阻止移民", "大多数国家不欢迎大规模移民", "大多数国家张开双臂", "以上都不是"], tr: "对大规模移民的看法：", e: "C: 不受欢迎。" },
+            { t: "Trade routes grow and then loose popularity. What is the newest (oldest) trade route to gain popularity?", o: ["a trade route overland", "a trade route by sea", "a trade route by air", "a trade route via the Internet", "all trade routes are equal"], ot: ["陆路贸易路线", "海路贸易路线", "空中贸易路线", "互联网贸易路线", "所有路线平等"], tr: "最新（也是最古老）的贸易路线：", e: "D: 互联网。" },
+            { t: "The majority of world trade occurs among all of the following areas EXCEPT:", o: ["industrialized North America", "industrialized Europe", "industrializing Europe", "industrializing Asia", "third-world countries"], ot: ["工业化北美", "工业化欧洲", "工业化中欧洲", "工业化中亚洲", "第三世界国家"], tr: "主要贸易发生地，除了：", e: "E: 第三世界。" },
+            { t: "Underpinning all commerce is effective:", o: ["communication", "pricing", "litigation", "capitalism", "none of the above"], ot: ["沟通", "定价", "诉讼", "资本主义", "以上都不是"], tr: "所有商业的基础：", e: "A: 沟通 (Communication)。" }
+        ];
+
+        // Ch 4 (Key: CADDA ADECA DCDBD)
+        const ch4Raw = [
+            { t: "The human-made part of the human environment is appropriately named:", o: ["sociology", "personal relations", "culture", "anthropology", "interpersonal communication"], ot: ["社会学", "人际关系", "文化", "人类学", "人际沟通"], tr: "环境的人造部分：", e: "文化 (Culture)。" },
+            { t: "Which of the following countries boasts the highest average life expectancy age (81 years)?", o: ["Japan", "United States", "France", "Italy", "United Kingdom"], ot: ["日本", "美国", "法国", "意大利", "英国"], tr: "最高预期寿命（81岁）：", e: "日本。" },
+            { t: "The process of how a person learns and adjusts to a new culture is called:", o: ["socialization", "democratization", "a reference path", "acculturation", "embodiment"], ot: ["社会化", "民主化", "参考路径", "文化适应", "体现"], tr: "学习适应新文化的过程：", e: "文化适应 (Acculturation)。" },
+            { t: "Which of the following factors contribute to a person's socialization/acculturation process?", o: ["social institutions", "peers", "imitating elements of culture", "A, B, and C above", "geography, history, and technology"], ot: ["社会机构", "同龄人", "模仿文化元素", "以上 A, B, C", "地理、历史和技术"], tr: "社会化因素：", e: "以上所有。" },
+            { t: "All of the following are considered to be a member of what is called a social institution EXCEPT:", o: ["peer groups", "family", "religion", "schools", "government"], ot: ["同龄群体", "家庭", "宗教", "学校", "政府"], tr: "社会机构除外：", e: "同龄群体不是正式机构。" },
+            { t: "What is the fourth social institution that has a very strong influence on values and culture?", o: ["media", "government", "corporations", "social clubs", "peer groups"], ot: ["媒体", "政府", "公司", "社交俱乐部", "同龄群体"], tr: "第四大社会机构：", e: "媒体。" },
+            { t: "Which of the following social scientists is credited with doing the most thorough... work on how cultural values influence... market behavior?", o: ["Milton Friedman", "Daniel Starch", "A.C. Nielsen", "Geert Hofstede", "Sigmund Freud"], ot: ["米尔顿·弗里德曼", "丹尼尔·斯塔奇", "A.C. 尼尔森", "吉尔特·霍夫斯泰德", "西格蒙德·弗洛伊德"], tr: "研究文化价值与商业的科学家：", e: "霍夫斯泰德 (Hofstede)。" },
+            { t: "Which of the following countries scores the highest on the IDV index (individualism/collectivism) suggesting that it follows an 'I' mentality?", o: ["Canada", "France", "Japan", "Brazil", "United States"], ot: ["加拿大", "法国", "日本", "巴西", "美国"], tr: "个人主义最高：", e: "美国。" },
+            { t: "The ______ Index measures the tolerance of social inequality.", o: ["Individualism/Collectivism", "Uncertainty Avoidance", "Power Distance", "Cultural Value", "Consumer Behavior"], ot: ["个人主义/集体主义", "不确定性规避", "权力距离", "文化价值", "消费者行为"], tr: "衡量社会不平等容忍度：", e: "权力距离 (Power Distance)。" },
+            { t: "A society that has a high Uncertainty Avoidance Index score tends to be:", o: ["distrustful of new ideas or behaviors", "willing to try new ideas", "dominated by individuals", "dominated by groups", "has great distance between superiors"], ot: ["不信任新思想或行为", "愿意尝试新思想", "由个人主导", "由群体主导", "上下级距离大"], tr: "高不确定性规避倾向于：", e: "不信任新思想。" },
+            { t: "Which of the following languages is the farthest (seven branches) from English?", o: ["Arabic", "Portuguese", "Spanish", "Bahasa (Indonesian)", "Panjabi (Pakistan)"], ot: ["阿拉伯语", "葡萄牙语", "西班牙语", "印尼语", "旁遮普语"], tr: "离英语最远的语言：", e: "印尼语。" },
+            { t: "Steven Prince would like to study the arts, folklore, music, drama, and dance of Finland... Which general term describes this?", o: ["sociology", "anthropology", "aesthetics", "cultural tools", "leisure time"], ot: ["社会学", "人类学", "美学", "文化工具", "闲暇时间"], tr: "研究艺术、民俗、音乐：", e: "美学。" },
+            { t: "In which of the following countries would you expect the traditional practice of feng shui to be used?", o: ["the Philippines", "Korea", "Japan", "China", "Thailand"], ot: ["菲律宾", "韩国", "日本", "中国", "泰国"], tr: "风水习俗：", e: "中国。" },
+            { t: "An ability to understand and to appreciate fully the nuances of different cultural traits... is called ______ knowledge.", o: ["factual", "interpretive", "psychic", "metaphysical", "demographic"], ot: ["事实", "诠释性", "心理", "形而上学", "人口统计"], tr: "欣赏特征细微差别：", e: "诠释性知识 (Interpretive)。" },
+            { t: "McDonald's... decided to offer wine... matches which strategy?", o: ["standardization", "cultural deviation", "cultural innovation", "cultural congruence", "unplanned cultural change"], ot: ["标准化", "文化偏离", "文化创新", "文化一致性", "非计划文化变革"], tr: "麦当劳卖酒：", e: "文化一致性 (Cultural congruence)。" }
+        ];
+
+        // Ch 5 (Key: EBABC DEAED ABADA)
+        const ch5Raw = [
+            { t: "There are certain criteria that all who wish to deal with individuals... EXCEPT:", o: ["open tolerance", "flexibility", "humility", "ability to adjust", "all of the above are among the criteria"], ot: ["开放包容", "灵活性", "谦逊", "适应能力", "以上都是标准"], tr: "涉外准则，除了：", e: "以上都是准则。" },
+            { t: "Customs that must be recognized and accommodated are called:", o: ["electives", "imperatives", "exclusives", "alternatives", "cultural rules"], ot: ["随意习俗", "强制习俗", "排他习俗", "替代习俗", "文化规则"], tr: "必须遵守的习俗：", e: "文化强制 (Imperatives)。" },
+            { t: "Mark Jones... kissing another man... OK if not follow", o: ["electives", "exclusives", "imperatives", "alternatives", "cultural rules"], ot: ["随意习俗", "排他习俗", "强制习俗", "替代习俗", "文化规则"], tr: "亲吻脸颊（可选）：", e: "文化随意 (Electives)。" },
+            { t: "Reba McIntyre... attend prayers... she knows that this would be taboo. Matches which?", o: ["electives", "exclusives", "imperatives", "alternatives", "cultural rules"], ot: ["随意习俗", "排他习俗", "强制习俗", "替代习俗", "文化规则"], tr: "祈祷禁忌：", e: "文化排他 (Exclusives)。" },
+            { t: "An American viewpoint that 'people can substantially influence the future' is in close alignment with which?", o: ["never-ending quest", "wide sharing", "Master of Destiny", "Servant of God", "reward based on merit"], ot: ["永无止境的追求", "广泛分享", "命运主宰", "上帝的仆人", "基于功绩的奖励"], tr: "人定胜天：", e: "命运的主宰。" },
+            { t: "In high-PDI countries... understanding the ______ is much more important", o: ["culture", "work ethic", "race or culture", "rank and status", "none"], ot: ["文化", "职业道德", "种族或文化", "等级和地位", "无"], tr: "高PDI重视：", e: "等级和地位。" },
+            { t: "In which of the following societies would you expect to find the highest average annual hours worked for workers (2307 hours)?", o: ["Britain", "United States", "Hong Kong", "Japan", "Singapore"], ot: ["英国", "美国", "香港", "日本", "新加坡"], tr: "最高年工作时长：", e: "新加坡。" },
+            { t: "In which of the following regions of the world does power seem to be a more important motivating force?", o: ["South America", "North America", "Middle East", "Europe", "India"], ot: ["南美", "北美", "中东", "欧洲", "印度"], tr: "权力动力：", e: "南美。" },
+            { t: "Low-Context/Explicit?", o: ["Japan", "Saudi Arabia", "Brazil", "France", "Switzerland"], ot: ["日本", "沙特阿拉伯", "巴西", "法国", "瑞士"], tr: "低语境/直率：", e: "瑞士。" },
+            { t: "Such a country is ______ where there is a ban on the use of English terms.", o: ["Saudi Arabia", "Japan", "Zaire", "France", "India"], ot: ["沙特阿拉伯", "日本", "扎伊尔", "法国", "印度"], tr: "禁英语：", e: "法国。" },
+            { t: "Which of the following time systems typifies most North Americans since they tend to concentrate on only one thing at a time?", o: ["M-time", "P-time", "B-time", "I-time", "S-time"], ot: ["单向时间", "多向时间", "官僚时间", "个人时间", "速度时间"], tr: "北美时间观：", e: "单向时间 (M-time)。" },
+            { t: "High-context cultures primarily follow ______ where the completion of a human transaction is emphasized", o: ["M-time", "P-time", "B-time", "I-time", "S-time"], ot: ["单向时间", "多向时间", "官僚时间", "个人时间", "速度时间"], tr: "高语境时间：", e: "多向时间 (P-time)。" },
+            { t: "The most speed-oriented society... listed below is:", o: ["Germany", "France", "United States", "China", "Brazil"], ot: ["德国", "法国", "美国", "中国", "巴西"], tr: "最重速度：", e: "德国。" }, 
+            { t: "______ tends to drastically reduce the difficulties [for women] and enhances respect", o: ["perceived wealth", "perceived intelligence", "earned degrees", "strong backing by her firm", "perceived age"], ot: ["感知财富", "感知智力", "获得学位", "公司的强力支持", "感知年龄"], tr: "减少女性困难：", e: "公司支持 (Strong backing)。" },
+            { t: "questionable payoff... 'everybody is doing it'... ______ has occurred.", o: ["subornation", "lubrication", "extortion", "fee paid to an agent", "none"], ot: ["行贿", "润滑费", "敲诈", "支付给代理的费用", "无"], tr: "非法大额支付：", e: "行贿 (Subornation)。" }
+        ];
+
+        // Ch 6 (Key: CDDAB CEBED ABAEE)
+        const ch6Raw = [
+            { t: "The powers exercised by a state in relation to other countries... is called:", o: ["government policy", "control", "sovereignty", "domestication", "none"], ot: ["政府政策", "控制", "主权", "本地化", "无"], tr: "国家行使的权力：", e: "主权。" },
+            { t: "The ideal political climate for a multinational firm is one where there is a ______ government.", o: ["democratic", "socialist", "dictatorial", "stable, friendly", "bribable"], ot: ["民主的", "社会主义的", "独裁的", "稳定、友好的", "可贿赂的"], tr: "理想政治环境：", e: "稳定、友好的政府。" },
+            { t: "An awakening of a nation's people to pride in their country is best called:", o: ["democracy", "socialism", "fascism", "nationalism", "localism"], ot: ["民主", "社会主义", "法西斯主义", "民族主义", "地方主义"], tr: "国家自豪：", e: "民族主义。" },
+            { t: "The most severe political risk is one of ______ where a company's assets are seized without payment.", o: ["confiscation", "expropriation", "domestication", "liquidation", "destruction"], ot: ["没收", "征用", "本地化", "清算", "破坏"], tr: "无偿扣押：", e: "没收。" },
+            { t: "During a recent dictatorship in Chile... owners were paid about twenty five percent... as compensation", o: ["confiscated", "expropriated", "domesticated", "liquidated", "none"], ot: ["被没收", "被征用", "被本地化", "被清算", "无"], tr: "有偿征用：", e: "征用。" },
+            { t: "Brazil... increased involvement of Brazilian managers... This is:", o: ["confiscation", "expropriation", "domestication", "liquidation", "destruction"], ot: ["没收", "征用", "本地化", "清算", "破坏"], tr: "逐渐接管：", e: "本地化。" },
+            { t: "All of the following are considered to be economic risks of doing abroad EXCEPT:", o: ["exchange controls", "local-content laws", "import restrictions", "tax controls", "all of the above"], ot: ["外汇管制", "当地成分法", "进口限制", "税收管制", "以上所有"], tr: "经济风险除外：", e: "以上都是。" },
+            { t: "NAFTA requires 62 percent of parts... be NAFTA-originated... This process is a reflection of which of the following economic risks?", o: ["exchange controls", "local-content laws", "import restrictions", "tax controls", "price controls"], ot: ["外汇管制", "当地成分法", "进口限制", "税收管制", "价格管制"], tr: "NAFTA原产地：", e: "当地成分法。" },
+            { t: "Which of the following products are NOT subject to price controls?", o: ["pharmaceuticals", "food", "gasoline", "cars", "all of the above are subject"], ot: ["药品", "食品", "汽油", "汽车", "以上所有都受控"], tr: "不受价格管制？", e: "都可能受管制。" },
+            { t: "When the United States boycotted trade with Cuba, this was called a(n):", o: ["technological sanction", "business sanction", "social sanction", "political sanction", "none"], ot: ["技术制裁", "商业制裁", "社会制裁", "政治制裁", "无"], tr: "美国抵制古巴：", e: "政治制裁。" },
+            { t: "When groups of people protested the WTO... those that are seeking a redistribution of wealth", o: ["PSAs", "communists", "socialists", "peaceniks", "consumers"], ot: ["PSAs（政治社会活动家）", "共产主义者", "社会主义者", "和平主义者", "消费者"], tr: "抗议WTO：", e: "政治社会活动家 (PSAs)。" },
+            { t: "______ is an attempt to forecast political instability to help management identify and evaluate political events...", o: ["Poly measurement", "Political risk assessment", "Vulnerability modeling", "Sensitivity modeling", "Performance assessment"], ot: ["多重测量", "政治风险评估", "脆弱性建模", "敏感性建模", "绩效评估"], tr: "预测不稳定：", e: "政治风险评估。" },
+            { t: "Relations... are generally positive if the investment does any of the following EXCEPT:", o: ["provides for more direct control", "creates jobs", "makes tax contributions", "transfers capital", "improves balance of payments"], ot: ["提供更直接的控制", "创造就业", "贡献税收", "转移资本", "改善国际收支"], tr: "积极关系除外：", e: "直接控制通常不被欢迎。" },
+            { t: "Which of the following is a strategy that can be used by a MNC to minimize vulnerability and risk?", o: ["expropriation", "boycotts", "joint ventures", "political payoffs", "C and D"], ot: ["征用", "抵制", "合资企业", "政治献金", "C 和 D"], tr: "最小化脆弱性：", e: "合资和政治献金。" },
+            { t: "All of the following are considered strategies that can be used by MNCs to reduce or minimize vulnerability and risk EXCEPT:", o: ["planned domestication", "licensing", "expanding the investment base", "political payoffs", "all of the above"], ot: ["计划本地化", "许可经营", "扩大投资基础", "政治献金", "以上所有"], tr: "降低风险除外：", e: "以上都是策略。" }
+        ];
+
+        // Ch 7 (Key: CCABD EDCAE EABDD)
+        const ch7Raw = [
+            { t: "Three heritages form the bases... Which of these legal systems has the most direct connection to English law?", o: ["Civil law", "Code law", "Common law", "Islamic law", "Commercial law"], ot: ["大陆法", "法典法", "普通法", "伊斯兰法", "商法"], tr: "与英国法律联系最紧密：", e: "普通法 (Common Law)。" },
+            { t: "The basis for ______ is tradition, past practices, and legal precedents set by the courts through interpretations.", o: ["civil law", "code law", "common law", "islamic law", "commercial law"], ot: ["大陆法", "法典法", "普通法", "伊斯兰法", "商法"], tr: "基于传统和先例：", e: "普通法。" },
+            { t: "Which of the following law formats is based on an all-inclusive system of written rules of law?", o: ["code law", "interpretive law", "common law", "statute law", "legislative law"], ot: ["法典法", "解释法", "普通法", "成文法", "立法法"], tr: "成文规则：", e: "法典法。" },
+            { t: "What is the basis for Islamic law?", o: ["Old Testament", "Koran", "writings of religious clergy", "history and conflict", "divine inspiration"], ot: ["旧约", "古兰经", "神职人员著作", "历史与冲突", "神圣灵感"], tr: "伊斯兰法基础：", e: "古兰经。" },
+            { t: "Under ideas created by Marxist-socialist tenets, law is subordinate to:", o: ["power of government", "power of the military", "desires of the people", "prevailing economic conditions", "none"], ot: ["政府权力", "军事权力", "人民愿望", "当时的经济状况", "无"], tr: "法律从属于：", e: "经济状况。" },
+            { t: "The World Court in The Hague can adjudicate disputes in which of the following cases?", o: ["private citizens", "companies", "companies and governments", "private citizens and governments", "disputes between governments"], ot: ["私人公民", "公司", "公司与政府", "私人公民与政府", "政府间的纠纷"], tr: "海牙法庭裁决：", e: "政府间的纠纷。" },
+            { t: "Jurisdiction is generally determined on the basis of:", o: ["who makes the legal complaint", "jurisdictional clout", "structure of the legal systems", "where a contract was entered into", "all of the above"], ot: ["谁提起诉讼", "管辖权影响力", "法律体系结构", "合同签订地", "以上所有"], tr: "管辖权依据：", e: "以上都是。" },
+            { t: "A nonbonding agreement between parties to resolve disputes by asking a third party to mediate differences is called:", o: ["arbitration", "litigation", "conciliation", "compromise", "none"], ot: ["仲裁", "诉讼", "调解", "妥协", "无"], tr: "非约束性调解：", e: "调解。" },
+            { t: "______ is binding because both parties that are in conflict agree to honor any judgment without recourse.", o: ["Arbitration", "Litigation", "Mediation", "A tort clause", "none"], ot: ["仲裁", "诉讼", "调解", "侵权条款", "无"], tr: "有约束力：", e: "仲裁。" },
+            { t: "All of the following have been cited as reasons that litigation should be avoided EXCEPT:", o: ["poor public image", "loss of confidentiality", "high cost", "difficulty in collecting judgments", "all of the above are valid reasons"], ot: ["形象不佳", "失去保密性", "高成本", "判决执行难", "以上都是有效理由"], tr: "避免诉讼理由：", e: "以上都是理由。" },
+            { t: "Most international brands have enormous brand equity. Which... has an estimated international brand equity of $33 billion?", o: ["Microsoft", "Kellogg's", "Levi's", "Disney", "Marlboro"], ot: ["微软", "家乐氏", "李维斯", "迪士尼", "万宝路"], tr: "330亿品牌：", e: "万宝路 (Marlboro)。" },
+            { t: "Pirated CD music sales annually are estimated to be which of the following figures?", o: ["$5 billion", "$500 million", "$1 billion", "$10 billion", "none"], ot: ["50亿", "5亿", "10亿", "100亿", "无"], tr: "盗版CD销售额：", e: "50亿美元。" },
+            { t: "What is the correct interpretation of the phrase 'prior use versus registration' as it applies to intellectual property rights in a common law country?", o: ["registers first", "prove they used the property first", "historical precedent", "reverse engineering", "none"], ot: ["先注册", "证明先使用", "历史先例", "逆向工程", "无"], tr: "普通法系优先权：", e: "先使用原则。" },
+            { t: "Which of the following countries is reputed to have passed the most stringent green marketing laws?", o: ["France", "England", "United States", "Germany", "Norway"], ot: ["法国", "英国", "美国", "德国", "挪威"], tr: "严厉绿色法：", e: "德国。" },
+            { t: "Which of the following laws makes it illegal to pay bribes to foreign officials, candidates, or political parties?", o: ["FCC Act", "FTC Act", "Robinson-Patman Act", "Foreign Corrupt Practices Act", "National Bribery Abatement Act"], ot: ["FCC法案", "FTC法案", "鲁滨逊-帕特曼法案", "反海外腐败法", "国家反贿赂法案"], tr: "禁止行贿外国官员：", e: "反海外腐败法 (FCPA)。" }
+        ];
+
+        // Ch 8 (Key: CECDB BAABE CBDDB)
+        const ch8Raw = [
+            { t: "Which of the following would be considered to be the key component in developing successful marketing strategies and avoiding major marketing blunders?", o: ["good product", "good advertising campaign", "information", "distribution logistics", "cross-cultural pricing"], ot: ["好产品", "好广告活动", "信息", "分销物流", "跨文化定价"], tr: "成功策略关键？", e: "信息。" },
+            { t: "Which of the following areas... would be the best avenue for research if the researcher were interested in a general non-economic review?", o: ["economic", "market conditions", "technological environment", "competitive situation", "cultural, sociological, and political estimate"], ot: ["经济", "市场条件", "技术环境", "竞争形势", "文化、社会和政治评估"], tr: "非经济审查？", e: "文化社会政治。" },
+            { t: "The United States leads the world in conducting marketing research. Which of the following countries would be ranked number two with respect to research expenditures?", o: ["Germany", "Japan", "United Kingdom", "France", "Canada"], ot: ["德国", "日本", "英国", "法国", "加拿大"], tr: "调研支出第二？", e: "德国。" }, 
+            { t: "If you were to be assigned the task of developing a process by which marketing research could be done... what would be the best first step?", o: ["consider costs", "determine sources", "gather secondary data", "define research problem", "gather primary data"], ot: ["考虑成本", "确定来源", "收集二手数据", "定义研究问题", "收集一手数据"], tr: "调研第一步？", e: "定义问题。" },
+            { t: "Mimi Chang used the Internet to gather annual report figures... What is the formal term used to describe the type of data that Ms. Chang has just gathered?", o: ["primary data", "secondary data", "wireless data", "non-directional data", "none"], ot: ["一手数据", "二手数据", "无线数据", "非定向数据", "无"], tr: "年报数据？", e: "二手数据。" },
+            { t: "In general, the ______ of recorded secondary data increase as the level of economic development increases.", o: ["amount", "availability and accuracy", "cost", "error factor", "all of the above"], ot: ["数量", "可用性和准确性", "成本", "误差因素", "以上所有"], tr: "随发展增加？", e: "可用性准确性。" },
+            { t: "Reuben Martinez has decided to hire a marketing researcher to collect 200 survey questionnaires... What type of data?", o: ["primary data", "secondary data", "global data", "observational data", "all of the above"], ot: ["一手数据", "二手数据", "全球数据", "观察数据", "以上所有"], tr: "200份问卷？", e: "一手数据。" },
+            { t: "A group of 500 customers have been asked to answer 25 'yes/no' questions... Which of the following research formats is the restaurant using?", o: ["quantitative", "qualitative", "secondary", "observational", "experimental"], ot: ["定量研究", "定性研究", "二手研究", "观察研究", "实验研究"], tr: "是非问卷？", e: "定量。" },
+            { t: "An owner of a bicycle shop has asked 20 customers a series of open-end questions... research format?", o: ["quantitative", "qualitative", "secondary", "observational", "experimental"], ot: ["定量", "定性", "二手", "观察", "实验"], tr: "开放式问题？", e: "定性。" },
+            { t: "All of the following can be a problem of drawing a random sample... EXCEPT:", o: ["no accurate maps", "incomplete directories", "no other listings", "no census", "low literacy rates"], ot: ["无准确地图", "名录不全", "无其他清单", "无人口普查", "低识字率"], tr: "抽样困难除外？", e: "低识字率 (实施问题)。" },
+            { t: "The ______ is the most universal survey research problem in foreign countries.", o: ["poverty level", "literacy level", "language barrier", "government's control", "cost of research"], ot: ["贫困水平", "识字水平", "语言障碍", "政府控制", "研究成本"], tr: "最普遍问题？", e: "语言障碍。" },
+            { t: "What occurs in 'back translation' of a questionnaire?", o: ["back issues", "translates... then back into original", "checks work", "A, B, and C", "none"], ot: ["往期问题", "译成外语再译回", "检查工作", "A, B, C", "无"], tr: "回译：", e: "译成外语再译回。" },
+            { t: "two researchers compare their results... and then agree... process is called:", o: ["back translation", "tri-translation", "decentering", "parallel translation", "none"], ot: ["回译", "三方翻译", "去中心化", "平行翻译", "无"], tr: "比较并同意：", e: "平行翻译。" },
+            { t: "Which... assumes that demand for a product develops in much the same way in all countries as comparable economic development occurs?", o: ["expert opinion", "interpretive research", "simulation research", "analogy", "none"], ot: ["专家意见", "解释性研究", "模拟研究", "类比法", "无"], tr: "需求类似：", e: "类比法。" },
+            { t: "Which of the following options for managing the cultural barrier... considered to be best?", o: ["goes directly", "hires a local agency", "crosses cultural barrier", "hires a foreign agency", "all equal"], ot: ["直接去", "雇佣当地机构", "跨越文化障碍", "雇佣外国机构", "都一样"], tr: "克服障碍最佳？", e: "雇佣当地代理。" } 
+        ];
+
+        // Ch 11 (Key: CBEEA DCACD ACDEC)
+        const ch11Raw = [
+            { t: "With respect to global marketing management, the catch phrase of the 1990s was:", o: ["standardization versus globalization", "globalization versus localization", "global integration versus local responsiveness", "communication versus Internet", "none"], ot: ["标准化 vs 全球化", "全球化 vs 本土化", "全球整合 vs 地方响应", "沟通 vs 互联网", "无"], tr: "90年代全球营销的口号是？", e: "全球整合与地方响应 (Global integration vs local responsiveness)。" },
+            { t: "Douglas Daft characterized the trend in corporate responsiveness to local environments... as:", o: ["think global, act local", "think local, act local", "think local, act global", "think global, act global", "none"], ot: ["全球思考，本土行动", "本土思考，本土行动", "本土思考，全球行动", "全球思考，全球行动", "无"], tr: "Douglas Daft 描述的企业响应趋势？", e: "本土思考，本土行动 (Think local, act local)。" },
+            { t: "All of the following would be considered to be points in Nestlé's international strategy EXCEPT:", o: ["think and plan long term", "decentralize", "stick to what you know", "adapt to local tastes", "customize all products"], ot: ["长期思考规划", "去中心化", "坚持熟悉的领域", "适应当地口味", "定制所有产品"], tr: "雀巢国际战略要点，除了：", e: "完全定制所有产品。" },
+            { t: "All of the following are considered to be benefits of global marketing EXCEPT:", o: ["transfer of experience", "diversity of marketing talent", "toughest customers", "financial benefits", "all of the above are benefits"], ot: ["经验转移", "营销人才多样性", "最挑剔的客户", "财务利益", "以上都是好处"], tr: "全球营销的好处，除了：", e: "以上所有都是好处。" },
+            { t: "The Cybex Corporation is attempting to develop long term plans... Which... planning form?", o: ["corporate planning", "strategic planning", "tactical planning", "functional planning", "organizational planning"], ot: ["公司规划", "战略规划", "战术规划", "职能规划", "组织规划"], tr: "制定整体长期目标的规划形式？", e: "公司规划 (Corporate planning)。" },
+            { t: "______ is conducted at the highest levels of management and deals with products, capital, and research...", o: ["Organizational planning", "Global planning", "Tactical planning", "Strategic planning", "Functional planning"], ot: ["组织规划", "全球规划", "战术规划", "战略规划", "职能规划"], tr: "高层管理进行的关于产品资本的规划？", e: "战略规划 (Strategic planning)。" },
+            { t: "If a company wishes to make plans for specific local markets... advertising questions...", o: ["corporate planning", "strategic planning", "tactical planning", "organizational planning", "geographic planning"], ot: ["公司规划", "战略规划", "战术规划", "组织规划", "地理规划"], tr: "针对特定市场的广告规划？", e: "战术规划 (Tactical planning)。" },
+            { t: "In which of the following phases... explore home-country constraints such as the political environment?", o: ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "none"], ot: ["第一阶段", "第二阶段", "第三阶段", "第四阶段", "无"], tr: "探索母国约束（如政治环境）在哪个阶段？", e: "第一阶段：初步分析与筛选。" },
+            { t: "The Caliber Corporation... specific budgets need to be devise... which stage?", o: ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "none"], ot: ["第一阶段", "第二阶段", "第三阶段", "第四阶段", "无"], tr: "制定具体预算在哪个阶段？", e: "第三阶段：制定营销计划。" },
+            { t: "measuring a recent production run against company standards... In which stage?", o: ["Phase 1", "Phase 2", "Phase 3", "Phase 4", "none"], ot: ["第一阶段", "第二阶段", "第三阶段", "第四阶段", "无"], tr: "衡量生产标准与控制在哪个阶段？", e: "第四阶段：实施与控制。" },
+            { t: "The Blue Flame Company... sold 5,000 units... to a buyer in Northern Africa...", o: ["direct exporting", "indirect exporting", "licensing", "joint venturing", "direct investment"], ot: ["直接出口", "间接出口", "许可经营", "合资", "直接投资"], tr: "直接卖给买家？", e: "直接出口 (Direct exporting)。" },
+            { t: "given an American company the right to build and sell computers carrying the Caliente name...", o: ["direct", "indirect", "licensing", "JV", "inv"], ot: ["直接", "间接", "许可经营", "合资", "投资"], tr: "授予制造和销售权利？", e: "许可经营 (Licensing)。" },
+            { t: "primarily a partnership between two (or more) international companies where the result is a new legal entity?", o: ["direct", "indirect", "licensing", "joint venturing", "inv"], ot: ["直接", "间接", "许可", "合资企业", "投资"], tr: "合伙建立新实体？", e: "合资企业 (Joint venturing)。" },
+            { t: "manufacture its machines in Canada so it will not have to pay... taxes", o: ["direct", "indirect", "licensing", "JV", "direct investment"], ot: ["直接", "间接", "许可", "合资", "直接投资"], tr: "在当地制造以避税？", e: "直接投资 (Direct investment)。" },
+            { t: "centralized sales and marketing staff is run by a centralized functional staff?", o: ["global product divisions", "geographical divisions", "matrix organization", "symmetrical organization", "pyramid organization"], ot: ["全球产品部", "地理事业部", "矩阵组织", "对称组织", "金字塔组织"], tr: "集中职能管理的组织形式？", e: "全球产品部 (Global product divisions)。" }
+        ];
+
+        // Ch 12 (Key: BDBAD BAEDA CDCBC)
+        const ch12Raw = [
+            { t: "One of these dimensions is performance quality. What is the other dimension described in the text?", o: ["stress tolerance", "market-perceived quality", "documented quality", "tested quality", "engineering quality"], ot: ["压力耐受度", "市场感知质量", "文档质量", "测试质量", "工程质量"], tr: "质量的另一个维度是什么？", e: "市场感知质量 (Market-perceived quality)。" },
+            { t: "Electrolux offers a cold-wash only washing machine... example of:", o: ["standardization", "dumbing down", "environmentalization", "homologation", "heterogeneity"], ot: ["标准化", "降级", "环境化", "强制适应", "异质性"], tr: "提供冷水洗衣机以适应当地条件？", e: "强制适应 (Homologation)。" },
+            { t: "Europe is at the forefront of the ______ with strong public opinion...", o: ["social action movement", "green movement", "labor movement", "conservative movement", "politically liberal movement"], ot: ["社会行动运动", "绿色运动", "劳工运动", "保守运动", "政治自由运动"], tr: "欧洲处于哪种运动的前沿？", e: "绿色运动 (Green movement)。" },
+            { t: "The bundle of satisfactions (utilities) that a consumer receives is a good definition for a(n):", o: ["product", "advertising", "manufacturing", "distribution", "price"], ot: ["产品", "广告", "制造", "分销", "价格"], tr: "消费者获得的满足感集合定义为？", e: "产品 (Product)。" },
+            { t: "The process by which a(n) ______ spreads is called product diffusion.", o: ["price", "communication", "advertisement", "innovation", "service"], ot: ["价格", "沟通", "广告", "创新", "服务"], tr: "什么东西的传播过程称为产品扩散？", e: "创新 (Innovation)。" },
+            { t: "goals of the diffusion researcher... shorten the time lag between:", o: ["invented and produced", "introduction and widespread adoption", "made and reaches mass media", "made and modified", "none"], ot: ["发明与生产", "引入与广泛采用", "制造与媒体传播", "制造与修改", "无"], tr: "扩散研究的目标是缩短哪两者的时间滞后？", e: "引入与广泛采用。" },
+            { t: "Three extraneous variables... What is the third?", o: ["degree of perceived newness", "price of the object", "perceived quality", "utility of the packaging", "ability to match local standards"], ot: ["感知新颖度", "价格", "感知质量", "包装效用", "符合当地标准的能力"], tr: "影响扩散的第三个变量？", e: "感知新颖度。" },
+            { t: "matched to the ease with which the product benefits can be communicated?", o: ["relative advantage", "compatibility", "complexity", "trialability", "observability"], ot: ["相对优势", "兼容性", "复杂性", "可试用性", "可观察性"], tr: "产品利益易于沟通的特性？", e: "可观察性 (Observability)。" },
+            { t: "measure the degree of economic and/or social risk associated with the product's use?", o: ["relative advantage", "compatibility", "complexity", "trialability", "observability"], ot: ["相对优势", "兼容性", "复杂性", "可试用性", "可观察性"], tr: "衡量使用风险的特性？", e: "可试用性 (Trialability)。" },
+            { t: "contains the product's design features and product platform?", o: ["core component", "packaging component", "support services component", "communication component", "global component"], ot: ["核心组件", "包装组件", "支持服务组件", "沟通组件", "全球组件"], tr: "包含设计特征的组件？", e: "核心组件 (Core component)。" },
+            { t: "not be able to get sufficient spare parts... Which element?", o: ["core component", "packaging component", "support services component", "communication component", "global component"], ot: ["核心组件", "包装组件", "支持服务组件", "沟通组件", "全球组件"], tr: "担心备件不足属于哪个组件？", e: "支持服务组件。" },
+            { t: "All of the following are considered to be among the four unique distinguishable characteristics of services EXCEPT:", o: ["intangibility", "inseparability", "heterogeneity", "homogeneity", "perishability"], ot: ["无形性", "不可分性", "异质性", "同质性", "易逝性"], tr: "服务的四个特征，除了？", e: "同质性 (Homogeneity) 不是，服务具有异质性。" },
+            { t: "appreciate the unique nature of the patient... Which component?", o: ["intangibility", "inseparability", "heterogeneity", "perishability", "none"], ot: ["无形性", "不可分性", "异质性", "易逝性", "无"], tr: "医生的每个病人情况不同体现了什么？", e: "异质性 (Heterogeneity)。" },
+            { t: "Four kinds of barriers... What is the fourth?", o: ["communication", "protectionism", "racism", "literacy", "income"], ot: ["沟通", "保护主义", "种族主义", "识字率", "收入"], tr: "服务营销的第四种障碍？", e: "保护主义 (Protectionism)。" },
+            { t: "influence that the country of manufacture... has on a consumer's... perception", o: ["standardized goods effect", "country-of-usage effect", "country-of-origin effect", "shoddy goods theory", "xenophobia syndrome"], ot: ["标准化商品效应", "使用国效应", "原产地效应", "劣质商品理论", "仇外综合症"], tr: "制造国对消费者感知的影响？", e: "原产地效应 (Country-of-origin effect)。" }
+        ];
+
+        // Ch 14 (Key: CCDAA BDBDB EDADE)
+        const ch14Raw = [
+            { t: "The ______ process includes the physical handling and distribution of goods...", o: ["marketing", "logistics", "distribution", "shipping", "transportation"], ot: ["营销", "物流", "分销", "船运", "运输"], tr: "包含货物物理处理和分销的过程？", e: "分销过程 (Distribution process)。" },
+            { t: "controls a fixed supply of goods that are sold at high prices to a small number of affluent customers?", o: ["exporter", "manufacturer", "importer", "a government broker", "cartel"], ot: ["出口商", "制造商", "进口商", "政府经纪人", "卡特尔"], tr: "控制固定供应量并高价出售？", e: "进口商 (Importer)。" },
+            { t: "Japanese system... laws that are designed to protect... the:", o: ["manufacturer", "wholesaler", "Norazi", "small retailer", "none"], ot: ["制造商", "批发商", "Norazi", "小零售商", "无"], tr: "日本分销系统保护的基础是？", e: "小零售商 (Small retailer)。" },
+            { t: "Control in the distribution channel is maintained by all of the following EXCEPT:", o: ["mandated retail pricing", "inventory financing", "cumulative rebates", "merchandise returns", "promotional support"], ot: ["强制零售定价", "库存融资", "累积回扣", "退货", "促销支持"], tr: "维持渠道控制的方法，除了？", e: "强制零售定价。" },
+            { t: "In China... FedEx... traditional channel... has been:", o: ["blocked", "outlawed", "closed", "demolished", "non-existent"], ot: ["受阻", "非法", "关闭", "拆除", "不存在"], tr: "在中国，FedEx 发现其传统渠道？", e: "受阻 (Blocked)。" },
+            { t: "Who do agent middlemen represent with respect to title flow?", o: ["themselves", "the principal rather than themselves", "the broker", "the international logistics system", "none"], ot: ["他们自己", "委托人而非自己", "经纪人", "国际物流系统", "无"], tr: "代理中间商代表谁？", e: "委托人而非自己。" },
+            { t: "no skill... small volume... Which should Cindy use?", o: ["trading company", "complementary marketer", "selling group", "export management company", "Webb-Pomerene Export Association"], ot: ["贸易公司", "互补营销商", "销售组", "出口管理公司", "Webb-Pomerene出口协会"], tr: "无技能小量出口应使用？", e: "出口管理公司 (Export management company)。" },
+            { t: "legislation allows U.S. firms... to band together...", o: ["Ex-Im", "Export Trading Company Act", "Trade Act", "Simm", "none"], ot: ["进出口法", "出口贸易公司法", "贸易法", "Simm法", "无"], tr: "允许美国公司联合出口的法案？", e: "出口贸易公司法。" },
+            { t: "General Electric... distributing... piggybacking... is:", o: ["partnership", "side", "relationship", "complementary marketing", "none"], ot: ["合伙", "侧面", "关系", "互补营销", "无"], tr: "“背驮式”营销又称？", e: "互补营销 (Complementary marketing)。" },
+            { t: "agent has a short-term... commission basis?", o: ["Export management company", "Manufacturer's export agent", "Export merchant", "Norazi", "Export jobber"], ot: ["出口管理公司", "制造商出口代理", "出口商", "Norazi", "出口中间商"], tr: "短期、佣金制的代理？", e: "制造商出口代理 (Manufacturer's export agent)。" },
+            { t: "deal mostly in commodities; they do not take physical possession...", o: ["EMC", "MEA", "Merchant", "Norazi", "Export jobber"], ot: ["EMC", "MEA", "出口商", "Norazi", "出口中间商"], tr: "处理大宗商品但不占有实物？", e: "出口中间商 (Export jobber)。" },
+            { t: "known for dealing in contraband?", o: ["Comprador", "Dealer", "Export merchant", "Norazi", "Export jobber"], ot: ["买办", "经销商", "出口商", "Norazi", "出口中间商"], tr: "以处理违禁品闻名？", e: "Norazi。" },
+            { t: "conducts business within a foreign nation under an exclusive contract...", o: ["Comprador", "Dealer", "Export merchant", "Norazi", "Export jobber"], ot: ["买办", "经销商", "出口商", "Norazi", "出口中间商"], tr: "在外国拥有独家合同的中间商？", e: "买办 (Comprador)。" },
+            { t: "Two kinds of channel cost... capital and:", o: ["promotion", "waste", "lobbying", "continuing cost", "none"], ot: ["促销", "浪费", "游说", "持续成本", "无"], tr: "渠道成本：资本成本和？", e: "持续成本 (Continuing cost)。" },
+            { t: "When using the Internet... e-vendor must be concerned... EXCEPT?", o: ["culture", "adaptation", "local contact", "promotion", "all of the above are important"], ot: ["文化", "适应", "当地联系", "促销", "以上都很重要"], tr: "网络供应商需关注的问题，除了？", e: "以上都很重要。" }
+        ];
+
+        // Ch 15 (Key: BEABD BDBDB EECBC)
+        const ch15Raw = [
+            { t: "examples of documentation EXCEPT:", o: ["bill of lading", "packing insurance", "consular invoice", "special certificates", "export declaration"], ot: ["提单", "包装保险", "领事发票", "特殊证书", "出口报关单"], tr: "出口文件除外：", e: "包装保险 (Packing insurance) 不是标准出口单据。" },
+            { t: "considered to be a nontariff barrier?", o: ["taxes", "validated licenses", "commercial invoice", "bill of lading", "exchange permits"], ot: ["税收", "验证许可", "商业发票", "提单", "外汇许可"], tr: "非关税壁垒？", e: "外汇许可 (Exchange permits)。" },
+            { t: "______ designed to conserve scarce goods...", o: ["Export regulations", "Import regulations", "Tariffs", "Taxes", "none"], ot: ["出口法规", "进口法规", "关税", "税收", "无"], tr: "旨在保存稀缺物资的法规？", e: "出口法规。" },
+            { t: "imposed to protect health, conserve foreign exchange...", o: ["Export", "Import regulations", "Boycotts", "Taxes", "none"], ot: ["出口", "进口法规", "抵制", "税收", "无"], tr: "旨在保护健康、节约外汇的法规？", e: "进口法规。" },
+            { t: "wishes to export... must first get a(n):", o: ["permission", "license", "tax permit", "ECCN", "none"], ot: ["许可", "许可证", "税务许可", "ECCN", "无"], tr: "出口的第一步是获得？", e: "许可证 (License)。" },
+            { t: "helps a company decide if the good... needs a license...", o: ["ECCN", "Commerce Country Chart", "Red Flag", "A, B, C", "none"], ot: ["ECCN", "商务部国家图表", "红旗警示", "A, B, C", "无"], tr: "帮助决定是否需要许可证？", e: "A, B, 和 C 都是。" },
+            { t: "reluctant to offer information about the end use...", o: ["price", "price", "dist", "red flag", "comm"], ot: ["价格", "价格", "分销", "红旗警示", "沟通"], tr: "客户不愿提供最终用途信息？", e: "红旗警示 (Red flag)。" },
+            { t: "submit license applications via the Internet...?", o: ["STELA", "ELAIN", "ERIC", "SNAP", "none"], ot: ["STELA", "ELAIN", "ERIC", "SNAP", "无"], tr: "通过互联网提交许可申请？", e: "ELAIN。" },
+            { t: "alternative to paper... via Internet.", o: ["STELA", "ELAIN", "ERIC", "SNAP", "none"], ot: ["STELA", "ELAIN", "ERIC", "SNAP", "无"], tr: "替代纸质提交的系统？", e: "SNAP。" },
+            { t: "An ad valorem duty is a form of a(n):", o: ["tax", "tariff", "license", "quota", "embargo"], ot: ["税", "关税", "许可", "配额", "禁运"], tr: "从价税是一种？", e: "关税 (Tariff)。" },
+            { t: "restrictions on flow of currency... form of:", o: ["tax", "tariff", "license", "quota", "exchange permit"], ot: ["税", "关税", "许可", "配额", "外汇许可"], tr: "限制货币流动的一种形式？", e: "外汇许可。" },
+            { t: "place an absolute restriction against trade... impose which of the following?", o: ["a tax", "a tariff", "a license requirement", "an exchange permit", "a boycott"], ot: ["税", "关税", "许可要求", "外汇许可", "抵制"], tr: "绝对限制贸易？", e: "抵制 (Boycott)。" },
+            { t: "importer agrees to pay CIF. What has the importer agreed to pay?", o: ["currency exchange fee", "free on board freight fee", "cost, insurance, and freight", "freight to a named port", "only freight"], ot: ["货币兑换费", "FOB运费", "成本、保险加运费", "至指定港口运费", "仅运费"], tr: "CIF 意味着支付？", e: "成本、保险和运费 (Cost, insurance, and freight)。" },
+            { t: "in-bond company that is common on the Mexican border...", o: ["freight-forwarder", "Maquiladoras", "ex-im company", "black marketer", "none"], ot: ["货代", "马奎拉多拉", "进出口公司", "黑市商人", "无"], tr: "墨西哥边境常见的保税公司？", e: "马奎拉多拉 (Maquiladoras)。" },
+            { t: "______ rule states... 24 hours before loading.", o: ["9/11", "anti-terror", "24-hour", "controlled substances rule", "none"], ot: ["9/11", "反恐", "24小时", "受控物质规则", "无"], tr: "装船前24小时须提交舱单的规则？", e: "24小时规则。" }
+        ];
+
+        // Ch 16 (Key: DCBEC AEACD ABEEA)
+        const ch16Raw = [
+            { t: "Which of the following terms is considered to be the general catch-all term used when advertising, sales promotion... are brought together?", o: ["global promotion", "communication promotion", "nonpersonal communication", "integrated marketing communication", "synergistic promotion"], ot: ["全球促销", "沟通促销", "非个人沟通", "整合营销传播", "协同促销"], tr: "将广告、促销等整合在一起的术语？", e: "整合营销传播 (IMC)。" },
+            { t: "marketing activity that has as its purpose the stimulation of consumer purchases...", o: ["advertising", "public relations", "sales promotion", "direct selling", "personal selling"], ot: ["广告", "公共关系", "销售促进", "直销", "人员推销"], tr: "旨在刺激消费购买的营销活动？", e: "销售促进 (Sales promotion)。" },
+            { t: "getting the press to cover positive aspects... Which promotion function?", o: ["advertising", "public relations", "sales promotion", "direct selling", "personal selling"], ot: ["广告", "公共关系", "销售促进", "直销", "人员推销"], tr: "争取媒体正面报道属于？", e: "公共关系 (Public relations)。" },
+            { t: "largest global advertisers... which company would she contact?", o: ["Unilever", "Ford Motor Co.", "Coca-Cola", "Walt Disney", "Procter & Gamble"], ot: ["联合利华", "福特", "可口可乐", "迪士尼", "宝洁"], tr: "全球最大的广告商是？", e: "宝洁 (Procter & Gamble)。" },
+            { t: "first step... matching international advertising...", o: ["specify the communication goals", "develop the most effective message", "perform marketing research", "compose and secure a budget", "test manager's cultural sensitivity"], ot: ["明确沟通目标", "开发最有效信息", "进行市场调研", "制定预算", "测试经理文化敏感度"], tr: "匹配国际广告的第一步？", e: "明确沟通目标。" },
+            { t: "in which step would initial matching take place?", o: ["an information source", "encoding", "a message channel", "decoding", "a receiver"], ot: ["信息源", "编码", "信息渠道", "解码", "接收者"], tr: "初步匹配发生在哪个步骤？", e: "编码 (Encoding)。" },
+            { t: "which... steps... would a message's effectiveness be checked?", o: ["noise", "encoding", "a message channel", "decoding", "feedback"], ot: ["噪音", "编码", "信息渠道", "解码", "反馈"], tr: "检查信息有效性的步骤？", e: "反馈 (Feedback)。" },
+            { t: "class seems to always be talking...", o: ["noise", "encoding", "a message channel", "decoding", "feedback"], ot: ["噪音", "编码", "信息渠道", "解码", "反馈"], tr: "干扰沟通的因素？", e: "噪音 (Noise)。" },
+            { t: "ban using direct or indirect statements about competitors...", o: ["market segmentation", "public relations", "comparison advertising", "subliminal advertising", "sales promotion"], ot: ["市场细分", "公共关系", "比较广告", "潜意识广告", "销售促进"], tr: "禁止关于竞争对手的陈述？", e: "比较广告 (Comparison advertising)。" },
+            { t: "Linguistic limitations... potential limitation areas?", o: ["different languages", "different dialects", "subtler problems", "A, B, and C are correct", "none"], ot: ["不同语言", "不同方言", "微妙问题", "A, B, C 正确", "无"], tr: "语言限制包括？", e: "A, B, 和 C 都正确。" },
+            { t: "reason that most international advertising is almost uniformly dreadful...", o: ["people don't understand language and culture", "copywriters... English", "primitive", "illiterate", "none"], ot: ["不懂语言文化", "文案只用英语", "原始", "文盲", "无"], tr: "国际广告糟糕的原因？", e: "人们不理解语言和文化。" },
+            { t: "leads all others with respect to satellite TV usage?", o: ["Poland", "Germany", "United States", "Japan", "Israel"], ot: ["波兰", "德国", "美国", "日本", "以色列"], tr: "卫星电视使用率领先？", e: "波兰 (Poland)。" },
+            { t: "only 5 national daily newspapers?", o: ["Uruguay", "Poland", "Turkey", "Israel", "Japan"], ot: ["乌拉圭", "波兰", "土耳其", "以色列", "日本"], tr: "只有5份全国性日报？", e: "土耳其 (Turkey)。" },
+            { t: "almost every home in major cities have a television?", o: ["Uruguay", "Poland", "Russia", "Israel", "China"], ot: ["乌拉圭", "波兰", "俄罗斯", "以色列", "中国"], tr: "主要城市几乎家家有电视？", e: "中国 (China)。" },
+            { t: "largest international advertising agency...", o: ["Omnicom Group", "Interpublic Group", "WPP Group", "Publicis Groupe", "Dentsu"], ot: ["宏盟集团", "IPG", "WPP", "阳狮", "电通"], tr: "最大的国际广告代理公司？", e: "宏盟集团 (Omnicom Group)。" }
+        ];
+
+        // Ch 17 (Key: CDAEB ECACB ADBCC)
+        const ch17Raw = [
+            { t: "company's most direct tie to the customer...", o: ["advertising", "the Internet", "the salesperson", "public relations", "warranties"], ot: ["广告", "互联网", "销售人员", "公共关系", "保修"], tr: "公司与客户最直接的联系？", e: "销售人员。" },
+            { t: "first step in managing a sales force?", o: ["compensation package", "benefits package", "goals and objectives evaluation", "design of the sales force", "none"], ot: ["薪酬包", "福利包", "目标评估", "销售队伍设计", "无"], tr: "管理销售队伍的第一步？", e: "设计销售队伍。" },
+            { t: "salesperson goes abroad... lives in... called a(n):", o: ["expatriate", "local national", "third-country national", "domestic", "internationalist"], ot: ["外派人员", "当地国民", "第三国国民", "国内人员", "国际主义者"], tr: "派驻国外并生活的销售人员？", e: "外派人员 (Expatriate)。" },
+            { t: "disadvantages of using expatriates EXCEPT:", o: ["cultural barriers", "legal barriers", "high cost", "number of qualified personnel", "usually low pay and prestige"], ot: ["文化障碍", "法律障碍", "高成本", "合格人员数量", "低薪和低声望"], tr: "使用外派人员的缺点，除了？", e: "低薪和低声望（通常较高）。" },
+            { t: "chosen to use ______... ability to transcend both cultural and legal barriers.", o: ["expatriates", "local nationals", "third-country nationals", "virtual nationals", "mercenaries"], ot: ["外派人员", "当地国民", "第三国国民", "虚拟国民", "雇佣兵"], tr: "能超越文化和法律障碍的人员？", e: "当地国民 (Local nationals)。" },
+            { t: "chief disadvantage... [hiring local]?", o: ["high cost", "unwillingness to work hard", "poor quality", "lack of incentive", "tendency of headquarters to ignore their advice"], ot: ["高成本", "不愿努力工作", "质量差", "缺乏激励", "总部忽视建议"], tr: "雇佣当地人的主要缺点？", e: "总部倾向于忽视他们的建议。" },
+            { t: "German national... lives in Argentina... Kraft...", o: ["expatriate", "local national", "third-country national", "virtual expatriate", "mercenary"], ot: ["外派人员", "当地国民", "第三国国民", "虚拟外派", "雇佣兵"], tr: "德国人在阿根廷为美国卡夫公司工作？", e: "第三国国民 (Third-country national)。" },
+            { t: "prime requisite... for expatriate and third-country nationals?", o: ["maturity", "intellectual capacity", "knowledge of the Internet", "knowledge of logistics", "law degree"], ot: ["成熟", "智力", "互联网知识", "物流知识", "法律学位"], tr: "外派和第三国国民的首要条件？", e: "成熟 (Maturity)。" },
+            { t: "ranks highest... reward expectations...", o: ["job security", "promotion", "merit increase in pay", "feeling of worthwhile accomplishment", "social recognition"], ot: ["工作保障", "晋升", "绩效加薪", "成就感", "社会认可"], tr: "最高的奖励期望？", e: "晋升 (Promotion)。" },
+            { t: "payments of overseas premiums (called ______)...", o: ["hardship allowances", "separation allowances", "hazardous duty pay", "kidnapping insurance", "anti-inflation allowances"], ot: ["艰苦津贴", "分离津贴", "危险津贴", "绑架保险", "反通胀津贴"], tr: "海外津贴（家属未随行）？", e: "分离津贴 (Separation allowances)。" },
+            { t: "most dissimilar global compensation plan...", o: ["Japan", "France", "Germany", "United Kingdom", "Australia"], ot: ["日本", "法国", "德国", "英国", "澳大利亚"], tr: "最不相同的全球薪酬计划？", e: "日本。" },
+            { t: "not be among the don'ts?", o: ["don't design the plan centrally", "don't create a similar framework", "don't assume that cultural differences", "don't permit local flexibility", "all of the above are correct don'ts"], ot: ["不要集中设计", "不要创建类似框架", "不要假设文化差异", "不要允许当地灵活性", "以上都是"], tr: "哪项不是“禁忌”？", e: "以上都是正确提到的禁忌。" },
+            { t: "control tool... most contact e-mail", o: ["benefits packages", "the incentive system", "pride and accomplishment", "promotion", "ability to return"], ot: ["福利包", "激励系统", "自豪感", "晋升", "返回能力"], tr: "主要通过邮件联系时的控制工具？", e: "激励系统。" },
+            { t: "most frequently cited reason for refusal...", o: ["low pay", "fear", "concerns for career and family", "dislike", "unwillingness"], ot: ["低薪", "恐惧", "职业和家庭担忧", "不喜欢", "不愿意"], tr: "拒绝外派最常见的原因？", e: "对职业和家庭的担忧。" },
+            { t: "least amount of returnee attrition differ...", o: ["pay of employees", "care for the family", "personal career planning", "future overseas assignments", "paying for medical leave"], ot: ["薪酬", "家庭关怀", "个人职业规划", "未来外派", "病假支付"], tr: "低海归流失率公司的区别在于？", e: "个人职业规划。" }
+        ];
+
+        // Ch 18 (Key: BCDAB BCECD EABCE)
+        const ch18Raw = [
+            { t: "importers buy products from distributors... and sell them... to distributors who are not part of regular system", o: ["indirect marketing", "parallel importing", "black marketing", "multi-channel exporting", "multi-channel importing"], ot: ["间接营销", "平行进口", "黑市营销", "多渠道出口", "多渠道进口"], tr: "从分销商购买并在非正规系统销售？", e: "平行进口 (Parallel importing)。" },
+            { t: "Which of the following is another name for parallel importing?", o: ["indirect marketing", "black marketing", "gray marketing", "simultaneous marketing", "preferred marketing"], ot: ["间接营销", "黑市营销", "灰色市场", "同步营销", "首选营销"], tr: "平行进口的别名？", e: "灰色市场 (Gray marketing)。" },
+            { t: "Which of the following practices can encourage parallel importing?", o: ["image advertising", "cooperative advertising", "comparative advertising", "exclusive distribution", "intensive distribution"], ot: ["形象广告", "合作广告", "比较广告", "独家分销", "密集分销"], tr: "鼓励平行进口的做法？", e: "独家分销 (Exclusive distribution)。" },
+            { t: "concerned only with the marginal or incremental cost...", o: ["variable-cost", "full-cost", "breakeven", "multi-level", "predatory"], ot: ["可变成本", "全成本", "盈亏平衡", "多层次", "掠夺性"], tr: "只关注边际或增量成本？", e: "可变成本定价。" },
+            { t: "bear its full share of the total fixed and variable cost?", o: ["variable-cost pricing", "full-cost pricing", "breakeven pricing", "multi-level pricing", "predatory pricing"], ot: ["可变成本定价", "全成本定价", "盈亏平衡定价", "多层次定价", "掠夺性定价"], tr: "承担全部固定和可变成本？", e: "全成本定价。" },
+            { t: "stimulate market growth and capture market share by deliberately offering products at low prices?", o: ["skimming pricing", "penetration pricing", "demand-based pricing", "predatory pricing", "competition-based pricing"], ot: ["撇脂定价", "渗透定价", "需求定价", "掠夺性定价", "竞争定价"], tr: "低价刺激增长和抢占份额？", e: "渗透定价 (Penetration pricing)。" },
+            { t: "disproportion in price between the exporting country and the importing country", o: ["kinked demand", "monopolistic pricing", "price escalation", "price de-escalation", "price oligopoly"], ot: ["需求弯曲", "垄断定价", "价格升级", "价格降级", "价格寡头"], tr: "出口国与进口国价格不成比例？", e: "价格升级 (Price escalation)。" },
+            { t: "domestic currency is weak... which strategy?", o: ["engage in nonprice competition", "shift sourcing overseas", "deal in countertrade", "trim profit margins", "use full-costing approach"], ot: ["非价格竞争", "转移海外采购", "对等贸易", "削减利润", "全成本法"], tr: "本币疲软时的策略？", e: "使用全成本法。" },
+            { t: "strong currency strategies EXCEPT:", o: ["improve productivity", "priority to strong-currency", "minimize expenditures in local", "deal in countertrade", "all are true"], ot: ["提高生产力", "优先强货币国", "最小化当地支出", "对等贸易", "都是真的"], tr: "本币坚挺策略除外？", e: "最小化当地支出 (Minimize expenditures in local) 错误，应最大化。" },
+            { t: "one of the main causes of price escalation?", o: ["distribution practices", "advertising costs", "productivity issues", "tariffs", "quality control"], ot: ["分销惯例", "广告成本", "生产力问题", "关税", "质量控制"], tr: "价格升级的主要原因？", e: "关税 (Tariff)。" },
+            { t: "ship unassembled... lower costs... EXCEPT:", o: ["tariffs lower", "labor costs lower", "ocean transportation rates", "local content", "all of the above are ways"], ot: ["关税更低", "劳动力更低", "海运费率", "当地成分", "以上都是"], tr: "运输未组装产品降低成本的方式，除了？", e: "以上都是 (All of the above are ways)。" },
+            { t: "sell... below the cost of production... doing?", o: ["dumping", "preferential pricing", "skimming pricing", "demand-based pricing", "none"], ot: ["倾销", "优惠定价", "撇脂定价", "需求定价", "无"], tr: "低于成本销售？", e: "倾销 (Dumping)。" },
+            { t: "Canada uses ______ to ensure... wheat... limited", o: ["pro-dumping", "countervailing duties", "countertrade", "compensation deals", "countertrade"], ot: ["支持倾销", "反补贴税", "对等贸易", "补偿交易", "对等贸易"], tr: "限制小麦进口的措施？", e: "反补贴税 (Countervailing duties)。" },
+            { t: "demands... accept products in 'like exchange'", o: ["dumping", "countervailing duties", "countertrade", "compensation deals", "omni trade"], ot: ["倾销", "反补贴税", "对等贸易", "补偿交易", "全能贸易"], tr: "要求接受产品作为交换？", e: "对等贸易 (Countertrade)。" },
+            { t: "Another name for intracompany pricing... is:", o: ["penetration pricing", "skimming pricing", "demand-based pricing", "monopoly pricing", "transfer pricing"], ot: ["渗透定价", "撇脂定价", "需求定价", "垄断定价", "转移定价"], tr: "公司内部定价的别名？", e: "转移定价 (Transfer pricing)。" }
+        ];
+
+        const quizData = [
+            gen(ch1Raw, "CDCEC ACADB DABEC", "Chapter 1"),
+            gen(ch2Raw, "DEABC CEDDA BDCDB", "Chapter 2"),
+            gen(ch3Raw, "BDBDC CDAAA CCDEA", "Chapter 3"),
+            gen(ch4Raw, "CADDA ADECA DCDBD", "Chapter 4"),
+            gen(ch5Raw, "EBABC DEAED ABADA", "Chapter 5"),
+            gen(ch6Raw, "CDDAB CEBED ABAEE", "Chapter 6"),
+            gen(ch7Raw, "CCABD EDCAE EABDD", "Chapter 7"),
+            gen(ch8Raw, "CECDB BAABE CBDDB", "Chapter 8"),
+            gen(ch11Raw, "CBEEA DCACD ACDEC", "Chapter 11"),
+            gen(ch12Raw, "BDBAD BAEDA CDCBC", "Chapter 12"),
+            gen(ch14Raw, "CCDAA BDBDB EDADE", "Chapter 14"),
+            gen(ch15Raw, "BEABD BDBDB EECBC", "Chapter 15"),
+            gen(ch16Raw, "DCBEC AEACD ABEEA", "Chapter 16"),
+            gen(ch17Raw, "CDAEB ECACB ADBCC", "Chapter 17"),
+            gen(ch18Raw, "BCDAB BCECD EABCE", "Chapter 18")
+        ];
+
+        // --- APP COMPONENT ---
+        const App = () => {
+            const [mode, setMode] = useState('chapter'); // 'chapter', 'review', 'random', 'flags'
+            const [chapterIdx, setChapterIdx] = useState(0);
+            const [qIdx, setQIdx] = useState(0);
+            const [answers, setAnswers] = useState({});
+            
+            const [mistakes, setMistakes] = useState(() => JSON.parse(localStorage.getItem('mkt_mistakes_plus1') || '[]'));
+            const [flags, setFlags] = useState(() => JSON.parse(localStorage.getItem('mkt_flags_plus1') || '[]'));
+            const [progress, setProgress] = useState(() => JSON.parse(localStorage.getItem('mkt_progress_plus1') || '{}'));
+            
+            const [studyMode, setStudyMode] = useState(false);
+            const [sidebarOpen, setSidebarOpen] = useState(false);
+            const [showResult, setShowResult] = useState(false);
+            const [randomQs, setRandomQs] = useState([]);
+
+            useEffect(() => localStorage.setItem('mkt_mistakes_plus1', JSON.stringify(mistakes)), [mistakes]);
+            useEffect(() => localStorage.setItem('mkt_flags_plus1', JSON.stringify(flags)), [flags]);
+            useEffect(() => localStorage.setItem('mkt_progress_plus1', JSON.stringify(progress)), [progress]);
+
+            useEffect(() => {
+                if (mode === 'chapter') {
+                    setQIdx(progress[chapterIdx] || 0);
+                    setShowResult(false);
+                }
+            }, [chapterIdx, mode]);
+
+            const activeQs = useMemo(() => {
+                if (mode === 'random') return randomQs;
+                if (mode === 'review') {
+                    const all = [];
+                    quizData.forEach((ch, cI) => ch.questions.forEach(q => {
+                        const k = `${cI}-${q.id}`;
+                        if (mistakes.includes(k)) all.push({ ...q, k, chTitle: ch.title });
+                    }));
+                    return all;
+                }
+                if (mode === 'flags') {
+                    const all = [];
+                    quizData.forEach((ch, cI) => ch.questions.forEach(q => {
+                        const k = `${cI}-${q.id}`;
+                        if (flags.includes(k)) all.push({ ...q, k, chTitle: ch.title });
+                    }));
+                    return all;
+                }
+                return quizData[chapterIdx].questions.map(q => ({ ...q, k: `${chapterIdx}-${q.id}` }));
+            }, [mode, chapterIdx, mistakes, flags, randomQs]);
+
+            const currentQ = activeQs[qIdx];
+            
+            const getGlobalKey = (q) => {
+                for(let c=0; c<quizData.length; c++) {
+                    const found = quizData[c].questions.find(x => x.text === q.text);
+                    if(found) return `${c}-${found.id}`;
+                }
+                return null;
+            };
+            
+            const stableKey = currentQ ? (currentQ.k && !currentQ.k.startsWith('rand') ? currentQ.k : getGlobalKey(currentQ)) : null;
+            const sessionKey = mode === 'random' ? `rand-${currentQ.id}` : stableKey;
+            const isAnswered = sessionKey && answers[sessionKey] !== undefined;
+
+            const nextQ = () => {
+                if (qIdx < activeQs.length - 1) {
+                    setQIdx(i => i + 1);
+                    if (mode === 'chapter') setProgress({ ...progress, [chapterIdx]: qIdx + 1 });
+                } else {
+                    setShowResult(true);
+                }
+            };
+
+            const handleAnswer = (idx) => {
+                if (isAnswered) return;
+                setAnswers({ ...answers, [sessionKey]: idx });
+                
+                const isCorrect = idx === currentQ.correctAnswer;
+
+                if (mode === 'chapter') {
+                    setProgress({ ...progress, [chapterIdx]: qIdx });
+                    if (!isCorrect && stableKey && !mistakes.includes(stableKey)) {
+                        setMistakes([...mistakes, stableKey]);
+                    }
+                }
+                if (mode !== 'chapter' && !isCorrect && stableKey && !mistakes.includes(stableKey)) {
+                    setMistakes([...mistakes, stableKey]);
+                }
+
+                // AUTO JUMP LOGIC
+                if (isCorrect) {
+                    setTimeout(() => {
+                         nextQ();
+                    }, 800);
+                }
+            };
+
+            const toggleFlag = (e) => {
+                e.stopPropagation();
+                if (!stableKey) return;
+                if (flags.includes(stableKey)) setFlags(flags.filter(k => k !== stableKey));
+                else setFlags([...flags, stableKey]);
+            };
+
+            const toggleMistake = (e) => {
+                e.stopPropagation();
+                if (!stableKey) return;
+                if (mistakes.includes(stableKey)) setMistakes(mistakes.filter(k => k !== stableKey));
+                else setMistakes([...mistakes, stableKey]);
+            };
+
+            const startRandom = () => {
+                const all = quizData.flatMap((ch, cI) => ch.questions.map(q => ({ ...q, k: null })));
+                for (let i = all.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [all[i], all[j]] = [all[j], all[i]];
+                }
+                setRandomQs(all);
+                setAnswers({});
+                setQIdx(0);
+                setShowResult(false);
+                setMode('random');
+                setSidebarOpen(false);
+            };
+
+            const switchMode = (m) => {
+                setMode(m);
+                setQIdx(0);
+                setShowResult(false);
+                setSidebarOpen(false);
+                setAnswers({});
+            };
+
+            const switchChapter = (idx) => {
+                setMode('chapter');
+                setChapterIdx(idx);
+                setSidebarOpen(false);
+                setShowResult(false);
+                setAnswers({});
+            };
+
+            // Enhanced Reset Functionality
+            const handleNextChapter = () => {
+                // 1. Clear current chapter progress
+                const newProgress = { ...progress };
+                delete newProgress[chapterIdx];
+                setProgress(newProgress);
+
+                // 2. Clear answers for this chapter
+                const newAnswers = { ...answers };
+                activeQs.forEach(q => {
+                    const k = q.k || getGlobalKey(q);
+                    delete newAnswers[k];
+                });
+                setAnswers(newAnswers);
+
+                // 3. Move to next chapter
+                const nextIdx = chapterIdx + 1;
+                if (nextIdx < quizData.length) {
+                    setChapterIdx(nextIdx);
+                    setQIdx(0);
+                    setShowResult(false);
+                } else {
+                    // Looped back or just stay (but reset)
+                    alert("恭喜！所有章节已完成，将返回第一章。");
+                    setChapterIdx(0);
+                    setQIdx(0);
+                    setShowResult(false);
+                }
+            };
+
+            const resetCurrentChapter = () => {
+                setQIdx(0);
+                setShowResult(false);
+                // Clear progress for current
+                const newP = { ...progress };
+                delete newP[chapterIdx];
+                setProgress(newP);
+                // Clear answers for current
+                const newAnswers = { ...answers };
+                activeQs.forEach(q => {
+                    if (q.k) delete newAnswers[q.k];
+                });
+                setAnswers(newAnswers);
+            };
+            
+            if ((mode === 'review' || mode === 'flags') && activeQs.length === 0) return (
+                <div className="h-screen flex flex-col items-center justify-center bg-gray-50 font-sans p-6">
+                    <div className="bg-white p-8 rounded-2xl shadow-xl text-center max-w-sm w-full">
+                        <div className="text-6xl mb-4">📭</div>
+                        <h2 className="text-xl font-bold mb-2 text-slate-800">暂无内容</h2>
+                        <button onClick={() => switchChapter(0)} className="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition">去刷题</button>
+                    </div>
+                </div>
+            );
+
+            if (!currentQ) return <div className="h-screen flex items-center justify-center text-gray-400">Loading...</div>;
+
+            return (
+                <div className="flex h-screen bg-gray-50 text-slate-800 font-sans overflow-hidden">
+                    {/* Sidebar */}
+                    <aside className={`fixed inset-y-0 left-0 z-30 w-72 bg-white border-r transform transition-transform duration-300 md:relative md:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                        <div className="p-6 border-b flex justify-between items-center bg-gradient-to-r from-indigo-50 to-white">
+                            <h1 className="text-xl font-bold text-indigo-800 flex items-center gap-2"><BookOpen className="w-6 h-6"/> +1教你学营销</h1>
+                            <button onClick={() => setSidebarOpen(false)} className="md:hidden"><Icon d="M18 6L6 18 M6 6l12 12" className="w-6 h-6"/></button>
+                        </div>
+                        <div className="p-4 overflow-y-auto h-full pb-24 space-y-2">
+                            <button onClick={startRandom} className="w-full p-3 bg-indigo-600 text-white rounded-xl font-bold shadow-md mb-6 flex items-center justify-center gap-2 hover:bg-indigo-700 transition">
+                                <Icon d="M16 3h5v5 M4 20L21 3 M21 16v5h-5 M15 15l6 6 M4 4l5 5" className="w-5 h-5"/> 随机刷题
+                            </button>
+                            
+                            <div className="grid grid-cols-2 gap-2 mb-6">
+                                <button onClick={() => switchMode('review')} className={`p-3 rounded-xl flex flex-col items-center justify-center gap-1 border transition ${mode === 'review' ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-white hover:bg-gray-50'}`}>
+                                    <Star className="w-6 h-6 text-amber-500" />
+                                    <span className="text-xs font-bold">错题集 ({mistakes.length})</span>
+                                </button>
+                                <button onClick={() => switchMode('flags')} className={`p-3 rounded-xl flex flex-col items-center justify-center gap-1 border transition ${mode === 'flags' ? 'bg-red-50 border-red-200 text-red-800' : 'bg-white hover:bg-gray-50'}`}>
+                                    <Flag className="w-6 h-6 text-red-500" />
+                                    <span className="text-xs font-bold">重点 ({flags.length})</span>
+                                </button>
+                            </div>
+
+                            <div className="text-xs font-bold text-gray-400 uppercase mb-2 px-2">章节目录</div>
+                            {quizData.map((ch, idx) => (
+                                <button key={idx} onClick={() => switchChapter(idx)} className={`w-full p-3 rounded-lg text-left text-sm mb-1 flex justify-between items-center transition-all ${mode === 'chapter' && chapterIdx === idx ? 'bg-white border-l-4 border-indigo-600 shadow-sm' : 'hover:bg-gray-100 text-gray-600'}`}>
+                                    <span className="truncate font-medium">{ch.title}</span>
+                                    {progress[idx] > 0 && <span className="text-[10px] bg-gray-100 text-gray-500 px-1.5 rounded-full">{Math.round((progress[idx]/ch.questions.length)*100)}%</span>}
+                                </button>
+                            ))}
+                        </div>
+                    </aside>
+                    {sidebarOpen && <div className="fixed inset-0 bg-black/50 z-20 md:hidden" onClick={() => setSidebarOpen(false)}/>}
+
+                    {/* Main */}
+                    <main className="flex-1 flex flex-col h-full relative">
+                        <header className="bg-white border-b p-4 flex justify-between items-center shadow-sm z-10">
+                            <div className="flex items-center gap-3 overflow-hidden">
+                                <button onClick={() => setSidebarOpen(true)} className="md:hidden p-2 rounded-lg hover:bg-gray-100"><MenuIcon className="w-6 h-6"/></button>
+                                <div className="truncate">
+                                    <h2 className="font-bold text-lg flex items-center gap-2 truncate text-slate-800">
+                                        {mode === 'random' ? "🎲 随机刷题" : (mode === 'review' ? "🔥 错题突击" : (mode === 'flags' ? "🚩 重点复习" : currentQ.chTitle || quizData[chapterIdx].title))}
+                                    </h2>
+                                    <div className="text-xs text-gray-500 font-medium mt-0.5">
+                                        进度: {qIdx + 1}/{activeQs.length}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex gap-2 shrink-0">
+                                <button onClick={() => setStudyMode(!studyMode)} className={`px-3 py-1.5 rounded-lg border text-sm font-bold flex items-center gap-1.5 transition-all ${studyMode ? 'bg-indigo-50 border-indigo-200 text-indigo-700' : 'bg-white text-gray-500 hover:text-gray-700'}`}>
+                                    <Icon d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z M2 12h20" className="w-4 h-4"/> <span className="hidden sm:inline">中文解析</span>
+                                </button>
+                                <button onClick={resetCurrentChapter} className="p-2 hover:bg-gray-100 rounded-lg text-gray-400 hover:text-gray-600 transition" title="重置当前进度">
+                                    <RotateCcw className="w-5 h-5"/>
+                                </button>
+                            </div>
+                        </header>
+
+                        <div className="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50/50">
+                            {!showResult ? (
+                                <div className="max-w-3xl mx-auto fade-in pb-20">
+                                    <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/50 border border-white overflow-hidden relative">
+                                        {/* Action Bar */}
+                                        <div className="absolute top-0 right-0 p-4 z-20 flex gap-2">
+                                            <button onClick={toggleFlag} className="p-2 hover:bg-red-50 rounded-full transition-colors group" title="标记重点">
+                                                <Flag className={`w-6 h-6 transition-transform group-hover:scale-110 ${flags.includes(stableKey) ? 'text-red-500 fill-red-500' : 'text-gray-300'}`} />
+                                            </button>
+                                            <button onClick={toggleMistake} className="p-2 hover:bg-amber-50 rounded-full transition-colors group" title="加入错题">
+                                                <Star className={`w-6 h-6 transition-transform group-hover:scale-110 ${mistakes.includes(stableKey) ? 'text-amber-500 fill-amber-500' : 'text-gray-300'}`} />
+                                            </button>
+                                        </div>
+
+                                        <div className="p-8 md:p-10">
+                                            <h3 className="text-xl font-bold text-slate-800 leading-relaxed mb-6 pr-16">{currentQ.text}</h3>
+                                            
+                                            {studyMode && (
+                                                <div className="mb-8 p-4 bg-slate-50 rounded-xl text-slate-700 text-sm border-l-4 border-indigo-500 animate-in fade-in">
+                                                    <div className="font-bold mb-1 flex items-center gap-2 text-indigo-700">题目翻译</div>
+                                                    {currentQ.trans || "暂无翻译"}
+                                                </div>
+                                            )}
+
+                                            <div className="space-y-3">
+                                                {currentQ.options.map((opt, idx) => {
+                                                    const sel = answers[sessionKey] === idx;
+                                                    const corr = idx === currentQ.correctAnswer;
+                                                    
+                                                    let cls = "w-full text-left p-4 rounded-xl border-2 transition-all flex flex-col relative group ";
+                                                    if (isAnswered) {
+                                                        if (corr) cls += "bg-emerald-50 border-emerald-500 text-emerald-900 shadow-sm";
+                                                        else if (sel) cls += "bg-rose-50 border-rose-500 text-rose-900 shadow-sm";
+                                                        else cls += "border-transparent bg-gray-50 text-gray-400 opacity-50";
+                                                    } else {
+                                                        cls += "border-gray-100 hover:border-indigo-400 hover:bg-white bg-slate-50/50";
+                                                    }
+
+                                                    return (
+                                                        <button key={idx} onClick={() => handleAnswer(idx)} disabled={isAnswered} className={cls}>
+                                                            <div className="flex items-start gap-4 w-full">
+                                                                <span className={`w-6 h-6 flex items-center justify-center rounded-full text-xs font-bold shrink-0 mt-0.5 transition-colors ${isAnswered ? (corr ? 'bg-emerald-200 text-emerald-800' : (sel ? 'bg-rose-200 text-rose-800' : 'bg-gray-200')) : 'bg-white border border-gray-300 text-gray-500 group-hover:border-indigo-400 group-hover:text-indigo-600'}`}>{String.fromCharCode(65 + idx)}</span>
+                                                                <div className="flex-1">
+                                                                    <span className="text-base font-medium block leading-snug">{opt}</span>
+                                                                    {studyMode && currentQ.optTrans && (
+                                                                        <div className="text-xs text-indigo-600 mt-1 font-medium">{currentQ.optTrans[idx]}</div>
+                                                                    )}
+                                                                </div>
+                                                                {isAnswered && corr && <CheckCircle className="w-6 h-6 text-emerald-500 shrink-0"/>}
+                                                                {isAnswered && sel && !corr && <XCircle className="w-6 h-6 text-rose-500 shrink-0"/>}
+                                                            </div>
+                                                        </button>
+                                                    )
+                                                })}
+                                            </div>
+                                        </div>
+
+                                        {isAnswered && (
+                                            <div className="bg-slate-50/80 p-6 border-t border-slate-100 backdrop-blur-sm animate-in slide-in-from-bottom-2">
+                                                {studyMode && (
+                                                    <div className="flex gap-3 mb-6">
+                                                        <div className="p-2 bg-amber-100 text-amber-600 rounded-lg h-fit"><Icon d="M15 14c.2-1 .7-1.7 1.5-2.5 1-1 1.5-2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5 M9 18h6 M10 22h4" className="w-5 h-5"/></div>
+                                                        <div className="text-sm text-slate-600 leading-relaxed pt-1">
+                                                            <span className="font-bold text-slate-800 block mb-1">答案解析</span>
+                                                            {currentQ.exp || "暂无解析"}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                                <div className="flex justify-end items-center gap-3">
+                                                    {(mode === 'review' || mode === 'flags') && answers[sessionKey] === currentQ.correctAnswer && (
+                                                        <span className="text-xs text-gray-400 mr-auto">答对已自动移除</span>
+                                                    )}
+                                                    <button onClick={nextQ} className="px-8 py-3 bg-slate-900 text-white rounded-xl text-sm font-bold hover:bg-slate-800 flex items-center gap-2 shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5">
+                                                        下一题 <ChevronRight className="w-4 h-4"/>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="max-w-md mx-auto text-center mt-12 p-10 bg-white rounded-[2rem] shadow-xl border border-white fade-in">
+                                    <div className="w-20 h-20 bg-indigo-50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                                        <Icon d="M3 3v18h18 M18 17V9 M13 17V5 M8 17v-3" className="w-10 h-10 text-indigo-600"/>
+                                    </div>
+                                    <h2 className="text-2xl font-bold text-slate-800 mb-2">练习完成!</h2>
+                                    <div className="text-5xl font-black text-indigo-600 mb-8 tracking-tighter">
+                                        {Math.round((activeQs.filter(q => answers[q.k || `rand-${q.id}`] === q.correctAnswer).length / activeQs.length) * 100)}%
+                                    </div>
+                                    
+                                    {mode === 'chapter' ? (
+                                        <div className="space-y-3">
+                                            <button onClick={handleNextChapter} className="w-full py-4 bg-indigo-600 text-white rounded-xl font-bold shadow-lg hover:bg-indigo-700 transition flex items-center justify-center gap-2 text-lg">
+                                                下一章节 <ChevronRight className="w-5 h-5"/>
+                                            </button>
+                                            <div className="grid grid-cols-2 gap-3">
+                                                <button onClick={resetCurrentChapter} className="py-3 bg-white border border-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-50 transition">重刷本章</button>
+                                                <button onClick={() => switchChapter(0)} className="py-3 bg-white border border-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-50 transition">返回首页</button>
+                                            </div>
+                                            <p className="text-xs text-gray-400 mt-2">提示：进入下一章会自动清零本章进度</p>
+                                        </div>
+                                    ) : (
+                                        <div className="grid grid-cols-2 gap-3">
+                                            <button onClick={resetCurrentChapter} className="py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-lg hover:bg-indigo-700 transition">再练一次</button>
+                                            <button onClick={() => switchChapter(0)} className="py-3 bg-white border border-gray-200 text-gray-700 rounded-xl font-bold hover:bg-gray-50 transition">返回首页</button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
